@@ -28,7 +28,10 @@ export type User = {
 
 export type OrderItem = {
   id?: string;
+  productId?: string;
+  _id?: string;
   name: string;
+  nameBn?: string;
   qty: number;
   size?: string;
   price?: number;
