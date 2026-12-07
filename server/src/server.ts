@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
+import type { Request, Response } from 'express';
 import app from './app';
 import { env } from './config';
 import { Coupon, Product, Settings, User } from './models';
@@ -197,74 +198,93 @@ async function bootstrapStoreData(): Promise<void> {
   }
 }
 
-async function bootstrap(): Promise<void> {
-  try {
-    if (!env.MONGO_URI) {
-      throw new Error('MONGO_URI is missing in environment configuration');
-    }
+let isInitialized = false;
+let initPromise: Promise<void> | null = null;
 
-    mongoose.connection.on('disconnected', () => {
-      console.warn('MongoDB disconnected. Attempting to reconnect...');
-    });
-    mongoose.connection.on('error', (err) => {
-      console.error('MongoDB connection error:', err.message);
-    });
-
-    console.log(`Connecting to MongoDB (${summarizeMongoUri(env.MONGO_URI)})...`);
-    await mongoose.connect(env.MONGO_URI, {
-      serverSelectionTimeoutMS: 10000,
-    });
-    console.log('MongoDB connected');
-
-    await bootstrapStoreData();
-    startJobs();
-
-    const server = app.listen(env.PORT, () => {
-      console.log(`API running at http://localhost:${env.PORT}`);
-    });
-
-    server.on('error', (err: NodeJS.ErrnoException) => {
-      if (err.code === 'EADDRINUSE') {
-        console.error(
-          `Port ${env.PORT} is already in use. Stop the existing process or change PORT.`
-        );
-      } else {
-        console.error('HTTP server error:', err);
+async function ensureInitialized(): Promise<void> {
+  if (isInitialized) return;
+  if (!initPromise) {
+    initPromise = (async () => {
+      if (!env.MONGO_URI) {
+        throw new Error('MONGO_URI is missing in environment configuration');
       }
+
+      if (mongoose.connection.readyState === 0) {
+        mongoose.connection.on('disconnected', () => {
+          console.warn('MongoDB disconnected. Attempting to reconnect...');
+        });
+        mongoose.connection.on('error', (err) => {
+          console.error('MongoDB connection error:', err.message);
+        });
+
+        console.log(`Connecting to MongoDB (${summarizeMongoUri(env.MONGO_URI)})...`);
+        await mongoose.connect(env.MONGO_URI, {
+          serverSelectionTimeoutMS: 10000,
+        });
+        console.log('MongoDB connected');
+      }
+
+      await bootstrapStoreData();
+      isInitialized = true;
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  await initPromise;
+}
+
+if (!process.env.VERCEL) {
+  ensureInitialized()
+    .then(() => {
+      startJobs();
+      const server = app.listen(env.PORT, () => {
+        console.log(`API running at http://localhost:${env.PORT}`);
+      });
+
+      server.on('error', (err: NodeJS.ErrnoException) => {
+        if (err.code === 'EADDRINUSE') {
+          console.error(
+            `Port ${env.PORT} is already in use. Stop the existing process or change PORT.`
+          );
+        } else {
+          console.error('HTTP server error:', err);
+        }
+        process.exit(1);
+      });
+
+      let shuttingDown = false;
+      const shutdown = async (signal: string) => {
+        if (shuttingDown) return;
+        shuttingDown = true;
+        console.log(`${signal} received. Shutting down gracefully...`);
+
+        const forceExitTimer = setTimeout(() => {
+          console.error('Forced exit after timeout');
+          process.exit(1);
+        }, 10_000);
+        forceExitTimer.unref();
+
+        server.close(async () => {
+          await mongoose.connection.close().catch(() => {});
+          console.log('Server and MongoDB connections closed');
+          process.exit(0);
+        });
+      };
+
+      process.once('SIGINT', () => void shutdown('SIGINT'));
+      process.once('SIGTERM', () => void shutdown('SIGTERM'));
+    })
+    .catch((err) => {
+      const mongoErr = err as { code?: number; codeName?: string };
+      if (mongoErr?.code === 8000 || mongoErr?.codeName === 'AtlasError') {
+        console.error(
+          'MongoDB Atlas authentication failed (code 8000). Reset the password for "srsohan7815_db_user" in Atlas Database Access and update MONGO_URI in .env.'
+        );
+      }
+      console.error('Server startup failed:', err);
       process.exit(1);
     });
-
-    let shuttingDown = false;
-    const shutdown = async (signal: string) => {
-      if (shuttingDown) return;
-      shuttingDown = true;
-      console.log(`${signal} received. Shutting down gracefully...`);
-
-      const forceExitTimer = setTimeout(() => {
-        console.error('Forced exit after timeout');
-        process.exit(1);
-      }, 10_000);
-      forceExitTimer.unref();
-
-      server.close(async () => {
-        await mongoose.connection.close().catch(() => {});
-        console.log('Server and MongoDB connections closed');
-        process.exit(0);
-      });
-    };
-
-    process.once('SIGINT', () => void shutdown('SIGINT'));
-    process.once('SIGTERM', () => void shutdown('SIGTERM'));
-  } catch (err) {
-    const mongoErr = err as { code?: number; codeName?: string };
-    if (mongoErr?.code === 8000 || mongoErr?.codeName === 'AtlasError') {
-      console.error(
-        'MongoDB Atlas authentication failed (code 8000). Reset the password for "srsohan7815_db_user" in Atlas Database Access and update MONGO_URI in .env.'
-      );
-    }
-    console.error('Server startup failed:', err);
-    process.exit(1);
-  }
 }
 
 process.on('unhandledRejection', (reason) => {
@@ -273,7 +293,17 @@ process.on('unhandledRejection', (reason) => {
 
 process.on('uncaughtException', (err) => {
   console.error('Uncaught Exception:', err);
-  process.exit(1);
+  if (!process.env.VERCEL) {
+    process.exit(1);
+  }
 });
 
-void bootstrap();
+export default async function handler(req: Request, res: Response) {
+  try {
+    await ensureInitialized();
+    return app(req, res);
+  } catch (err) {
+    console.error('Serverless request initialization failed:', err);
+    return res.status(500).json({ error: 'Internal Server Error' });
+  }
+}
