@@ -36,15 +36,17 @@ type CachedContext = {
   expiresAt: number;
 };
 
-const API_BASE =
-  process.env.SERVER_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  'http://127.0.0.1:5000';
+const API_BASE = (
+  process.env.SERVER_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://nokshi-api.vercel.app'
+    : 'http://127.0.0.1:5000')
+).replace(/\/+$/, '');
 
 let cachedContext: CachedContext | null = null;
-let cachedModel = '';
 
-async function fetchWithTimeout<T>(url: string, timeoutMs = 1800): Promise<T | null> {
+async function fetchWithTimeout<T>(url: string, timeoutMs = 2000): Promise<T | null> {
   try {
     const res = await fetch(url, {
       cache: 'no-store',
@@ -75,7 +77,7 @@ async function getDynamicStoreContext(): Promise<{ catalog: string; storeInfo: s
       ? productsRes.products
       : [];
 
-  const activeProducts = rawList.length > 0 ? rawList : WINTER_DEMO_PRODUCTS;
+  const activeProducts = (rawList.length > 0 ? rawList : WINTER_DEMO_PRODUCTS).slice(0, 35);
 
   const catalog = activeProducts
     .map((p) => {
@@ -85,9 +87,7 @@ async function getDynamicStoreContext(): Promise<{ catalog: string; storeInfo: s
         .join('/');
       const sizePart = availSizes ? ` | Sizes: ${availSizes}` : '';
       const stockPart = typeof p.stock === 'number' && p.stock <= 0 ? ' [Out of stock]' : '';
-      return `${p.nameBn || p.name} (${p.name || ''}, ${p.category || 'wear'}) - ৳${p.price}${sizePart}${
-        p.info ? ` [${p.info}]` : ''
-      }${stockPart}`;
+      return `${p.nameBn || p.name} (${p.name || ''}, ${p.category || 'wear'}) - ৳${p.price}${sizePart}${stockPart}`;
     })
     .join(' ; ');
 
@@ -125,37 +125,45 @@ async function getDynamicStoreContext(): Promise<{ catalog: string; storeInfo: s
   cachedContext = {
     catalog,
     storeInfo,
-    expiresAt: now + 3 * 60_000, // প্রতি ৩ মিনিটে লাইভ ডাটা রিফ্রেশ
+    expiresAt: now + 3 * 60_000,
   };
 
   return { catalog, storeInfo };
 }
 
-async function getActiveGroqModel(apiKey: string): Promise<string> {
-  if (cachedModel) return cachedModel;
-  try {
-    const res = await fetch('https://api.groq.com/openai/v1/models', {
-      headers: { Authorization: `Bearer ${apiKey}` },
-      signal: AbortSignal.timeout(2500),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const ids: string[] = (data.data || []).map((m: { id: string }) => m.id);
-      const preferred =
-        ids.find(
-          (id) =>
-            /llama-4|llama-3\.3|llama-3\.1-8b|qwen|gemma2/i.test(id) &&
-            !/whisper|guard|tts/i.test(id)
-        ) || ids.find((id) => !/whisper|guard|tts/i.test(id));
-      if (preferred) {
-        cachedModel = preferred;
-        return preferred;
-      }
+async function generateGroqReply(
+  apiKey: string,
+  messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
+): Promise<string | null> {
+  const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+
+  for (const model of models) {
+    try {
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        signal: AbortSignal.timeout(10_000),
+        body: JSON.stringify({
+          model,
+          temperature: 0.35,
+          max_tokens: 280,
+          messages,
+        }),
+      });
+
+      if (!response.ok) continue;
+      const data = await response.json();
+      const reply = data?.choices?.[0]?.message?.content?.trim();
+      if (reply) return reply;
+    } catch {
+      // পরের ফলব্যাক মডেলে চেষ্টা করবে
     }
-  } catch {
-    // ফলব্যাক মডেল ব্যবহার করবে
   }
-  return 'llama-3.1-8b-instant';
+
+  return null;
 }
 
 export async function POST(req: Request) {
@@ -164,10 +172,12 @@ export async function POST(req: Request) {
     const rawMessages = Array.isArray(body?.messages) ? body.messages : [];
     const messages = rawMessages
       .filter(
-        (m: { content?: unknown }) =>
-          typeof m?.content === 'string' && m.content.trim().length > 0
+        (m: { role?: unknown; content?: unknown }) =>
+          (m?.role === 'user' || m?.role === 'assistant') &&
+          typeof m?.content === 'string' &&
+          m.content.trim().length > 0
       )
-      .slice(-8);
+      .slice(-6);
 
     if (!messages.length) {
       return NextResponse.json(
@@ -185,23 +195,11 @@ export async function POST(req: Request) {
     }
 
     const { catalog, storeInfo } = await getDynamicStoreContext();
-    const activeModel = await getActiveGroqModel(groqApiKey);
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${groqApiKey}`,
-      },
-      signal: AbortSignal.timeout(12_000),
-      body: JSON.stringify({
-        model: activeModel,
-        temperature: 0.35,
-        max_tokens: 280,
-        messages: [
-          {
-            role: 'system',
-            content: `You are Nokshi's intelligent, warm fashion stylist and customer support assistant for a Bangladeshi online clothing brand.
+    const payloadMessages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
+      {
+        role: 'system',
+        content: `You are Nokshi's intelligent, warm fashion stylist and customer support assistant for a Bangladeshi online clothing brand.
 Rules:
 1. Understand pure Bangla, English, Banglish (Bengali written in English letters), and severe spelling/typing mistakes effortlessly.
 2. Answer EXACTLY what the user asks—never give generic or unrelated replies. If they greet or ask how you are, respond warmly first.
@@ -210,20 +208,16 @@ Rules:
 Store Info: [${storeInfo}]
 Catalog: [${catalog}]
 5. Keep answers concise (under 75 words), polite, helpful, and plain text (do not use ** bold markdown or bullet asterisks).`,
-          },
-          ...messages.map((m: { role: string; content: string }) => ({
-            role: m.role === 'assistant' ? 'assistant' : 'user',
-            content: m.content.trim().slice(0, 600),
-          })),
-        ],
-      }),
-    });
+      },
+      ...messages.map((m: { role: string; content: string }) => ({
+        role: (m.role === 'assistant' ? 'assistant' : 'user') as 'user' | 'assistant',
+        content: m.content.trim().slice(0, 600),
+      })),
+    ];
 
-    const data = await response.json();
-    const reply = data?.choices?.[0]?.message?.content?.trim();
+    const reply = await generateGroqReply(groqApiKey, payloadMessages);
 
-    if (!response.ok || !reply) {
-      cachedModel = '';
+    if (!reply) {
       return NextResponse.json({
         reply:
           'দুঃখিত, এই মুহূর্তে AI উত্তর দিতে সামান্য বিলম্ব হচ্ছে। সরাসরি সহায়তার জন্য কল বা WhatsApp করুন: 01724247815।',
