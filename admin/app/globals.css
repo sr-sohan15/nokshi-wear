@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+}
+
+/* প্রিন্ট ইনভয়েস মোড */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-invoice,
+  #printable-invoice * {
+    visibility: visible;
+  }
+  #printable-invoice {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #09090b !important;
+    padding: 2rem;
+    z-index: 9999;
+  }
+}

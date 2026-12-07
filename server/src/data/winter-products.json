@@ -1,0 +1,722 @@
+[
+  {
+    "name": "Kashmiri Embroidered Winter Shawl",
+    "nameBn": "কাশ্মীরি এমব্রয়ডারি উইন্টার শাল",
+    "price": 3250,
+    "category": "women",
+    "sizes": [{ "s": "Free", "stock": 24 }],
+    "info": "শীতের সন্ধ্যা ও উৎসবের জন্য সূক্ষ্ম কারুকাজ করা উষ্ণ শাল।",
+    "infoEn": "Warm woven winter shawl featuring intricate artisanal embroidery for chilly evenings.",
+    "tags": ["winter", "shawl", "women", "heritage"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000001/nokshi/winter-shawl-1.jpg",
+    "color": "#4a1c24"
+  },
+  {
+    "name": "Velvet Border Pashmina Shawl",
+    "nameBn": "ভেলভেট বর্ডার পশমিনা শাল",
+    "price": 3890,
+    "category": "women",
+    "sizes": [{ "s": "Free", "stock": 18 }],
+    "info": "নরম ভেলভেট পাড় ও সমৃদ্ধ ফিনিশিংসহ প্রিমিয়াম শীতের শাল।",
+    "infoEn": "Soft winter shawl finished with a rich velvet border for refined cold-weather styling.",
+    "tags": ["winter", "pashmina", "velvet", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000002/nokshi/winter-shawl-2.jpg",
+    "color": "#2b2118"
+  },
+  {
+    "name": "Handloom Khadi Winter Kurti",
+    "nameBn": "হ্যান্ডলুম খাদি উইন্টার কুর্তি",
+    "price": 2150,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 6 },
+      { "s": "M", "stock": 10 },
+      { "s": "L", "stock": 8 },
+      { "s": "XL", "stock": 6 }
+    ],
+    "info": "হালকা উষ্ণতা ও আরামদায়ক ফিটসহ দৈনন্দিন শীতের খাদি কুর্তি।",
+    "infoEn": "Everyday winter kurti crafted from textured khadi weave for breathable warmth.",
+    "tags": ["winter", "kurti", "khadi", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000003/nokshi/winter-kurti-1.jpg",
+    "color": "#7c2d12"
+  },
+  {
+    "name": "Wool Blend Mock-Neck Top",
+    "nameBn": "উল ব্লেন্ড মক-নেক টপ",
+    "price": 1850,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 7 },
+      { "s": "M", "stock": 9 },
+      { "s": "L", "stock": 7 },
+      { "s": "XL", "stock": 5 }
+    ],
+    "info": "মডার্ন মক-নেক কাট ও নরম নিট ফ্যাব্রিকে তৈরি শীতের টপ।",
+    "infoEn": "Contemporary mock-neck winter top in a soft wool-blend knit.",
+    "tags": ["winter", "top", "knit", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000004/nokshi/winter-top-1.jpg",
+    "color": "#1c1917"
+  },
+  {
+    "name": "Artisanal Cardigan Sweater",
+    "nameBn": "আর্টিসানাল কার্ডিগান সোয়েটার",
+    "price": 2790,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 5 },
+      { "s": "M", "stock": 8 },
+      { "s": "L", "stock": 6 },
+      { "s": "XL", "stock": 3 }
+    ],
+    "info": "বাটন ফিনিশ ও উষ্ণ বুননের প্রিমিয়াম কার্ডিগান।",
+    "infoEn": "Button-front winter cardigan knit for cozy layering.",
+    "tags": ["winter", "cardigan", "sweater", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000005/nokshi/winter-cardigan-1.jpg",
+    "color": "#78350f"
+  },
+  {
+    "name": "Nokshi Kantha Winter Stole",
+    "nameBn": "নকশি কাঁথা উইন্টার স্টোল",
+    "price": 1650,
+    "category": "women",
+    "sizes": [{ "s": "Free", "stock": 35 }],
+    "info": "ঐতিহ্যবাহী কাঁথা স্টিচে সাজানো হালকা ও উষ্ণ স্টোল।",
+    "infoEn": "Lightweight winter stole accented with traditional kantha stitch detail.",
+    "tags": ["winter", "stole", "kantha", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000006/nokshi/winter-stole-1.jpg",
+    "color": "#92400e"
+  },
+  {
+    "name": "Cozy Fleece Pullover Tunic",
+    "nameBn": "কোজি ফ্লিস পুলওভার টিউনিক",
+    "price": 2390,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 6 },
+      { "s": "M", "stock": 9 },
+      { "s": "L", "stock": 6 },
+      { "s": "XL", "stock": 4 }
+    ],
+    "info": "ভেতরে নরম ফ্লিস লাইনিংসহ আরামদায়ক লং টিউনিক।",
+    "infoEn": "Relaxed winter tunic lined with soft fleece for extra warmth.",
+    "tags": ["winter", "tunic", "fleece", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000007/nokshi/winter-tunic-1.jpg",
+    "color": "#451a03"
+  },
+  {
+    "name": "Maroon Jacquard Winter Shawl",
+    "nameBn": "মেরুন জ্যাকার্ড উইন্টার শাল",
+    "price": 3450,
+    "category": "women",
+    "sizes": [{ "s": "Free", "stock": 20 }],
+    "info": "গভীর মেরুন শেড ও জ্যাকার্ড মোটিফে বোনা অভিজাত শাল।",
+    "infoEn": "Rich maroon jacquard winter shawl crafted for formal and festive wear.",
+    "tags": ["winter", "shawl", "jacquard", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000008/nokshi/winter-shawl-3.jpg",
+    "color": "#5c161e"
+  },
+  {
+    "name": "Ribbed Turtleneck Knitwear",
+    "nameBn": "রিবড টার্টলনেক নিটওয়্যার",
+    "price": 2250,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 6 },
+      { "s": "M", "stock": 8 },
+      { "s": "L", "stock": 7 },
+      { "s": "XL", "stock": 5 }
+    ],
+    "info": "হাই-নেক ও রিবড টেক্সচারে তৈরি স্মার্ট উইন্টার নিট।",
+    "infoEn": "Classic ribbed turtleneck knit offering snug cold-weather comfort.",
+    "tags": ["winter", "turtleneck", "knitwear", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000009/nokshi/winter-knit-1.jpg",
+    "color": "#292524"
+  },
+  {
+    "name": "Gold Zari Winter Wrap",
+    "nameBn": "গোল্ড জরি উইন্টার র‍্যাপ",
+    "price": 3600,
+    "category": "women",
+    "sizes": [{ "s": "Free", "stock": 16 }],
+    "info": "হালকা জরি কাজের ছোঁয়ায় উৎসবের শীতের র‍্যাপ।",
+    "infoEn": "Festive winter wrap detailed with subtle metallic zari accents.",
+    "tags": ["winter", "wrap", "zari", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000010/nokshi/winter-wrap-1.jpg",
+    "color": "#713f12"
+  },
+  {
+    "name": "Handloom Cotton Winter Co-ord",
+    "nameBn": "হ্যান্ডলুম কটন উইন্টার কো-অর্ড",
+    "price": 3950,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 4 },
+      { "s": "M", "stock": 7 },
+      { "s": "L", "stock": 5 },
+      { "s": "XL", "stock": 3 }
+    ],
+    "info": "টপ ও প্যান্টের ম্যাচিং শীতের কো-অর্ড সেট।",
+    "infoEn": "Coordinated winter top and trouser set in textured handloom fabric.",
+    "tags": ["winter", "coord", "handloom", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000011/nokshi/winter-coord-1.jpg",
+    "color": "#3f2e21"
+  },
+  {
+    "name": "Plush Sherpa Winter Jacket",
+    "nameBn": "প্লাশ শেরপা উইন্টার জ্যাকেট",
+    "price": 4200,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 3 },
+      { "s": "M", "stock": 5 },
+      { "s": "L", "stock": 4 },
+      { "s": "XL", "stock": 3 }
+    ],
+    "info": "তীব্র শীতে উষ্ণতা দিতে নরম শেরপা ফ্যাব্রিকের জ্যাকেট।",
+    "infoEn": "Plush sherpa jacket engineered for warmth on crisp winter days.",
+    "tags": ["winter", "jacket", "sherpa", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000012/nokshi/winter-jacket-w1.jpg",
+    "color": "#44403c"
+  },
+  {
+    "name": "Embroidered Wool Poncho",
+    "nameBn": "এমব্রয়ডারিড উল পনচো",
+    "price": 2950,
+    "category": "women",
+    "sizes": [{ "s": "Free", "stock": 21 }],
+    "info": "স্বচ্ছন্দ ড্রেপ ও কারুকাজের উষ্ণ উইন্টার পনচো।",
+    "infoEn": "Flowing winter poncho with refined embroidery and cozy drape.",
+    "tags": ["winter", "poncho", "wool", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000013/nokshi/winter-poncho-1.jpg",
+    "color": "#312e81"
+  },
+  {
+    "name": "Brushed Flannel Winter Shirt",
+    "nameBn": "ব্রাশড ফ্ল্যানেল উইন্টার শার্ট",
+    "price": 2450,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 5 },
+      { "s": "M", "stock": 8 },
+      { "s": "L", "stock": 6 },
+      { "s": "XL", "stock": 4 }
+    ],
+    "info": "নরম ব্রাশড ফ্ল্যানেল কাপড়ে তৈরি স্মার্ট ক্যাজুয়াল শার্ট।",
+    "infoEn": "Brushed flannel shirt offering soft touch and smart winter versatility.",
+    "tags": ["winter", "flannel", "shirt", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000014/nokshi/winter-shirt-w1.jpg",
+    "color": "#7f1d1d"
+  },
+  {
+    "name": "Heritage Cable Knit Sweater",
+    "nameBn": "হেরিটেজ কেবল নিট সোয়েটার",
+    "price": 2890,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 4 },
+      { "s": "M", "stock": 6 },
+      { "s": "L", "stock": 4 },
+      { "s": "XL", "stock": 3 }
+    ],
+    "info": "ক্লাসিক কেবল প্যাটার্নে বোনা ভারী শীতের সোয়েটার।",
+    "infoEn": "Classic cable-knit winter sweater designed for lasting warmth.",
+    "tags": ["winter", "cable-knit", "sweater", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000015/nokshi/winter-sweater-w1.jpg",
+    "color": "#57534e"
+  },
+  {
+    "name": "Silk-Wool Blend Winter Shawl",
+    "nameBn": "সিল্ক-উল ব্লেন্ড উইন্টার শাল",
+    "price": 4100,
+    "category": "women",
+    "sizes": [{ "s": "Free", "stock": 14 }],
+    "info": "সিল্কের উজ্জ্বলতা ও উলের উষ্ণতায় তৈরি প্রিমিয়াম শাল।",
+    "infoEn": "Luxurious silk-wool blend shawl combining sheen with winter warmth.",
+    "tags": ["winter", "silk-wool", "shawl", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000016/nokshi/winter-shawl-4.jpg",
+    "color": "#1e1b4b"
+  },
+  {
+    "name": "Quilted Winter Vest Women",
+    "nameBn": "কুইল্টেড উইন্টার ভেস্ট উইমেন",
+    "price": 2650,
+    "category": "women",
+    "sizes": [
+      { "s": "S", "stock": 5 },
+      { "s": "M", "stock": 8 },
+      { "s": "L", "stock": 5 },
+      { "s": "XL", "stock": 4 }
+    ],
+    "info": "কুর্তি বা টপের ওপর পরার জন্য হালকা কুইল্টেড ভেস্ট।",
+    "infoEn": "Lightweight quilted winter vest ideal for layering over kurtis and tops.",
+    "tags": ["winter", "vest", "quilted", "women"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000017/nokshi/winter-vest-w1.jpg",
+    "color": "#111827"
+  },
+  {
+    "name": "Heavy Khadi Winter Panjabi",
+    "nameBn": "হেভি খাদি উইন্টার পাঞ্জাবি",
+    "price": 2690,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 8 },
+      { "s": "L", "stock": 12 },
+      { "s": "XL", "stock": 8 },
+      { "s": "XXL", "stock": 4 }
+    ],
+    "info": "শীতের সন্ধ্যা ও জমকালো আয়োজনের জন্য ভারী খাদি পাঞ্জাবি।",
+    "infoEn": "Structured winter panjabi crafted from heavy handloom khadi.",
+    "tags": ["winter", "panjabi", "khadi", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000018/nokshi/winter-panjabi-1.jpg",
+    "color": "#1c1917"
+  },
+  {
+    "name": "Charcoal Wool Blend Panjabi",
+    "nameBn": "চারকোল উল ব্লেন্ড পাঞ্জাবি",
+    "price": 3150,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 6 },
+      { "s": "L", "stock": 9 },
+      { "s": "XL", "stock": 6 },
+      { "s": "XXL", "stock": 3 }
+    ],
+    "info": "চারকোল রঙে অভিজাত কাট ও উষ্ণ ফ্যাব্রিকের পাঞ্জাবি।",
+    "infoEn": "Charcoal wool-blend panjabi tailored for sleek winter occasions.",
+    "tags": ["winter", "panjabi", "charcoal", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000019/nokshi/winter-panjabi-2.jpg",
+    "color": "#27272a"
+  },
+  {
+    "name": "Plaid Flannel Overshirt",
+    "nameBn": "প্লেইড ফ্ল্যানেল ওভারশার্ট",
+    "price": 2350,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 8 },
+      { "s": "L", "stock": 10 },
+      { "s": "XL", "stock": 8 },
+      { "s": "XXL", "stock": 4 }
+    ],
+    "info": "টি-শার্টের ওপর ক্যাজুয়াল লেয়ারিংয়ের জন্য চেক ফ্ল্যানেল ওভারশার্ট।",
+    "infoEn": "Classic plaid flannel overshirt for effortless cold-weather layering.",
+    "tags": ["winter", "flannel", "overshirt", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000020/nokshi/winter-overshirt-1.jpg",
+    "color": "#7f1d1d"
+  },
+  {
+    "name": "Olive Quilted Bomber Jacket",
+    "nameBn": "অলিভ কুইল্টেড বম্বার জ্যাকেট",
+    "price": 3950,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 5 },
+      { "s": "L", "stock": 7 },
+      { "s": "XL", "stock": 5 },
+      { "s": "XXL", "stock": 3 }
+    ],
+    "info": "স্মার্ট বম্বার কাট ও উষ্ণ কুইল্টেড প্যাডিংসহ জ্যাকেট।",
+    "infoEn": "Olive quilted bomber jacket combining winter warmth with clean silhouette.",
+    "tags": ["winter", "jacket", "bomber", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000021/nokshi/winter-jacket-m1.jpg",
+    "color": "#3f6212"
+  },
+  {
+    "name": "Crewneck Merino Blend Sweater",
+    "nameBn": "ক্রুনেক মেরিনো ব্লেন্ড সোয়েটার",
+    "price": 2590,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 7 },
+      { "s": "L", "stock": 9 },
+      { "s": "XL", "stock": 6 },
+      { "s": "XXL", "stock": 4 }
+    ],
+    "info": "অফিস বা আউটিংয়ের জন্য হালকা ও উষ্ণ ক্রুনেক সোয়েটার।",
+    "infoEn": "Refined crewneck sweater in a soft merino-blend knit for daily wear.",
+    "tags": ["winter", "sweater", "crewneck", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000022/nokshi/winter-sweater-m1.jpg",
+    "color": "#1e293b"
+  },
+  {
+    "name": "Heavy Fleece Hoodie Men",
+    "nameBn": "হেভি ফ্লিস হুডি মেন",
+    "price": 2290,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 9 },
+      { "s": "L", "stock": 12 },
+      { "s": "XL", "stock": 8 },
+      { "s": "XXL", "stock": 5 }
+    ],
+    "info": "নরম ব্রাশড ফ্লিস ও ডাবল-লেয়ার হুডসহ আরামদায়ক হুডি।",
+    "infoEn": "Heavyweight fleece hoodie built for cozy winter street style.",
+    "tags": ["winter", "hoodie", "fleece", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000023/nokshi/winter-hoodie-m1.jpg",
+    "color": "#18181b"
+  },
+  {
+    "name": "Embroidered Winter Kabli Set",
+    "nameBn": "এমব্রয়ডারিড উইন্টার কাবলি সেট",
+    "price": 3650,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 4 },
+      { "s": "L", "stock": 7 },
+      { "s": "XL", "stock": 5 },
+      { "s": "XXL", "stock": 2 }
+    ],
+    "info": "শীতের উৎসব ও সন্ধ্যায় পরার জন্য স্টাইলিশ কাবলি সেট।",
+    "infoEn": "Tailored winter kabli set with subtle collar and cuff detailing.",
+    "tags": ["winter", "kabli", "ethnic", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000024/nokshi/winter-kabli-1.jpg",
+    "color": "#3b2f2f"
+  },
+  {
+    "name": "Puffer Hooded Winter Jacket",
+    "nameBn": "পাফার হুডেড উইন্টার জ্যাকেট",
+    "price": 4450,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 4 },
+      { "s": "L", "stock": 6 },
+      { "s": "XL", "stock": 4 },
+      { "s": "XXL", "stock": 2 }
+    ],
+    "info": "উত্তরবঙ্গ বা ভ্রমণের শীতের জন্য উষ্ণ পাফার জ্যাকেট।",
+    "infoEn": "Insulated hooded puffer jacket designed for colder winter climates.",
+    "tags": ["winter", "puffer", "jacket", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000025/nokshi/winter-puffer-m1.jpg",
+    "color": "#0f172a"
+  },
+  {
+    "name": "Corduroy Winter Overshirt",
+    "nameBn": "কর্ডরয় উইন্টার ওভারশার্ট",
+    "price": 2750,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 5 },
+      { "s": "L", "stock": 8 },
+      { "s": "XL", "stock": 6 },
+      { "s": "XXL", "stock": 3 }
+    ],
+    "info": "কর্ডরয় রিব টেক্সচারে তৈরি প্রিমিয়াম শীতের ওভারশার্ট।",
+    "infoEn": "Textured corduroy overshirt offering structured winter warmth.",
+    "tags": ["winter", "corduroy", "overshirt", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000026/nokshi/winter-corduroy-m1.jpg",
+    "color": "#78350f"
+  },
+  {
+    "name": "Men's Heritage Wool Shawl",
+    "nameBn": "মেনস হেরিটেজ উল শাল",
+    "price": 3300,
+    "category": "men",
+    "sizes": [{ "s": "Free", "stock": 19 }],
+    "info": "পাঞ্জাবি বা ব্লেজারের সাথে মানানসই পুরুষদের উষ্ণ শাল।",
+    "infoEn": "Classic winter shawl for men crafted to pair with panjabis and coats.",
+    "tags": ["winter", "shawl", "wool", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000027/nokshi/winter-shawl-m1.jpg",
+    "color": "#262626"
+  },
+  {
+    "name": "Quarter-Zip Thermal Sweatshirt",
+    "nameBn": "কোয়ার্টার-জিপ থার্মাল সোয়েটশার্ট",
+    "price": 2490,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 6 },
+      { "s": "L", "stock": 9 },
+      { "s": "XL", "stock": 6 },
+      { "s": "XXL", "stock": 4 }
+    ],
+    "info": "জিপার কলার ও উষ্ণ ফ্যাব্রিকে তৈরি স্পোর্টি উইন্টার সোয়েটশার্ট।",
+    "infoEn": "Quarter-zip winter sweatshirt for sleek and functional cold-weather wear.",
+    "tags": ["winter", "sweatshirt", "zipper", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000028/nokshi/winter-zip-m1.jpg",
+    "color": "#334155"
+  },
+  {
+    "name": "Brushed Twill Winter Chinos",
+    "nameBn": "ব্রাশড টুইল উইন্টার চিনোস",
+    "price": 2390,
+    "category": "men",
+    "sizes": [
+      { "s": "30", "stock": 6 },
+      { "s": "32", "stock": 9 },
+      { "s": "34", "stock": 8 },
+      { "s": "36", "stock": 4 }
+    ],
+    "info": "শীতের উপযোগী হালকা উষ্ণ টুইল ফ্যাব্রিকের ফিটেড প্যান্ট।",
+    "infoEn": "Tailored winter chinos in brushed twill for comfortable cold-weather fit.",
+    "tags": ["winter", "chinos", "trousers", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000029/nokshi/winter-chinos-m1.jpg",
+    "color": "#57534e"
+  },
+  {
+    "name": "Camel Wool Blend Overcoat",
+    "nameBn": "ক্যামেল উল ব্লেন্ড ওভারকোট",
+    "price": 5400,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 3 },
+      { "s": "L", "stock": 4 },
+      { "s": "XL", "stock": 3 },
+      { "s": "XXL", "stock": 2 }
+    ],
+    "info": "ক্যামেল টোনে অভিজাত কাট ও উষ্ণতার প্রিমিয়াম ওভারকোট।",
+    "infoEn": "Camel wool-blend overcoat delivering timeless winter elegance.",
+    "tags": ["winter", "overcoat", "wool", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000030/nokshi/winter-coat-m1.jpg",
+    "color": "#92400e"
+  },
+  {
+    "name": "Fleece Lined Denim Jacket",
+    "nameBn": "ফ্লিস লাইনড ডেনিম জ্যাকেট",
+    "price": 3550,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 5 },
+      { "s": "L", "stock": 8 },
+      { "s": "XL", "stock": 5 },
+      { "s": "XXL", "stock": 3 }
+    ],
+    "info": "ভেতরে উষ্ণ ফ্লিস লাইনিংসহ স্টাইলিশ ডেনিম জ্যাকেট।",
+    "infoEn": "Denim winter jacket lined with soft fleece for added insulation.",
+    "tags": ["winter", "denim", "jacket", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000031/nokshi/winter-denim-m1.jpg",
+    "color": "#1e3a8a"
+  },
+  {
+    "name": "Artisanal Khadi Waistcoat",
+    "nameBn": "আর্টিসানাল খাদি ওয়েস্টকোট",
+    "price": 2550,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 6 },
+      { "s": "L", "stock": 8 },
+      { "s": "XL", "stock": 6 },
+      { "s": "XXL", "stock": 3 }
+    ],
+    "info": "পাঞ্জাবি বা শার্টের ওপর পরার জন্য স্মার্ট খাদি ওয়েস্টকোট।",
+    "infoEn": "Handcrafted khadi waistcoat suited for layering over panjabis or shirts.",
+    "tags": ["winter", "waistcoat", "khadi", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000032/nokshi/winter-vest-m1.jpg",
+    "color": "#292524"
+  },
+  {
+    "name": "Waffle Knit Thermal Tee",
+    "nameBn": "ওয়াফল নিট থার্মাল টি",
+    "price": 1590,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 10 },
+      { "s": "L", "stock": 12 },
+      { "s": "XL", "stock": 9 },
+      { "s": "XXL", "stock": 5 }
+    ],
+    "info": "ওয়াফল নিট টেক্সচারে তৈরি উষ্ণ ও আরামদায়ক বেস টি-শার্ট।",
+    "infoEn": "Waffle-knit thermal tee designed to trap warmth comfortably.",
+    "tags": ["winter", "waffle", "thermal", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000033/nokshi/winter-waffle-m1.jpg",
+    "color": "#d6d3d1"
+  },
+  {
+    "name": "Winter Fleece Jogger Pants",
+    "nameBn": "উইন্টার ফ্লিস জগগার প্যান্ট",
+    "price": 1950,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 8 },
+      { "s": "L", "stock": 10 },
+      { "s": "XL", "stock": 7 },
+      { "s": "XXL", "stock": 4 }
+    ],
+    "info": "নরম ফ্লিস ফ্যাব্রিকে তৈরি আরামদায়ক শীতের জগগার।",
+    "infoEn": "Cozy fleece jogger pants crafted for relaxed winter days.",
+    "tags": ["winter", "joggers", "fleece", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000034/nokshi/winter-jogger-m1.jpg",
+    "color": "#171717"
+  },
+  {
+    "name": "V-Neck Knit Pullover Men",
+    "nameBn": "ভি-নেক নিট পুলওভার মেন",
+    "price": 2450,
+    "category": "men",
+    "sizes": [
+      { "s": "M", "stock": 6 },
+      { "s": "L", "stock": 8 },
+      { "s": "XL", "stock": 5 },
+      { "s": "XXL", "stock": 3 }
+    ],
+    "info": "ফরমাল শার্টের ওপর পরার জন্য পরিপাটি ভি-নেক সোয়েটার।",
+    "infoEn": "Clean V-neck knit pullover tailored for smart winter layering.",
+    "tags": ["winter", "vneck", "sweater", "men"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000035/nokshi/winter-vneck-m1.jpg",
+    "color": "#451a03"
+  },
+  {
+    "name": "Kids Cozy Knit Sweater",
+    "nameBn": "কিডস কোজি নিট সোয়েটার",
+    "price": 1450,
+    "category": "kids",
+    "sizes": [
+      { "s": "2-4Y", "stock": 8 },
+      { "s": "4-6Y", "stock": 10 },
+      { "s": "6-8Y", "stock": 8 },
+      { "s": "8-10Y", "stock": 6 }
+    ],
+    "info": "শিশুদের কোমল ত্বকের উপযোগী নরম ও উষ্ণ সোয়েটার।",
+    "infoEn": "Soft and gentle winter knit sweater crafted for kids' comfort.",
+    "tags": ["winter", "kids", "sweater", "cozy"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000036/nokshi/winter-kids-1.jpg",
+    "color": "#1d4ed8"
+  },
+  {
+    "name": "Kids Hooded Fleece Jacket",
+    "nameBn": "কিডস হুডেড ফ্লিস জ্যাকেট",
+    "price": 1890,
+    "category": "kids",
+    "sizes": [
+      { "s": "2-4Y", "stock": 7 },
+      { "s": "4-6Y", "stock": 9 },
+      { "s": "6-8Y", "stock": 7 },
+      { "s": "8-10Y", "stock": 5 }
+    ],
+    "info": "সকাল ও সন্ধ্যার ঠান্ডা থেকে বাঁচাতে হালকা হুডেড ফ্লিস জ্যাকেট।",
+    "infoEn": "Hooded fleece jacket for kids offering snug warmth without bulk.",
+    "tags": ["winter", "kids", "jacket", "fleece"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000037/nokshi/winter-kids-2.jpg",
+    "color": "#b91c1c"
+  },
+  {
+    "name": "Kids Button Cardigan Set",
+    "nameBn": "কিডস বাটন কার্ডিগান সেট",
+    "price": 1750,
+    "category": "kids",
+    "sizes": [
+      { "s": "2-4Y", "stock": 6 },
+      { "s": "4-6Y", "stock": 8 },
+      { "s": "6-8Y", "stock": 6 },
+      { "s": "8-10Y", "stock": 4 }
+    ],
+    "info": "সহজে পরানো যায় এমন বাটন কার্ডিগান ও প্যান্টের শীতের সেট।",
+    "infoEn": "Easy-wear button cardigan winter set for young kids.",
+    "tags": ["winter", "kids", "cardigan", "set"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000038/nokshi/winter-kids-3.jpg",
+    "color": "#047857"
+  },
+  {
+    "name": "Kids Winter Puffer Coat",
+    "nameBn": "কিডস উইন্টার পাফার কোট",
+    "price": 2450,
+    "category": "kids",
+    "sizes": [
+      { "s": "2-4Y", "stock": 4 },
+      { "s": "4-6Y", "stock": 6 },
+      { "s": "6-8Y", "stock": 5 },
+      { "s": "8-10Y", "stock": 3 }
+    ],
+    "info": "শিশুদের জন্য হালকা ও উষ্ণ কুইল্টেড পাফার কোট।",
+    "infoEn": "Insulated winter puffer coat for kids with lightweight warmth.",
+    "tags": ["winter", "kids", "puffer", "coat"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000039/nokshi/winter-kids-4.jpg",
+    "color": "#0f766e"
+  },
+  {
+    "name": "Kids Fleece Sweatshirt Set",
+    "nameBn": "কিডস ফ্লিস সোয়েটশার্ট সেট",
+    "price": 1690,
+    "category": "kids",
+    "sizes": [
+      { "s": "2-4Y", "stock": 8 },
+      { "s": "4-6Y", "stock": 9 },
+      { "s": "6-8Y", "stock": 8 },
+      { "s": "8-10Y", "stock": 5 }
+    ],
+    "info": "খেলার সময় ও ঘরের ভেতর পরার জন্য নরম ফ্লিস সেট।",
+    "infoEn": "Soft fleece sweatshirt and pant set for active winter days.",
+    "tags": ["winter", "kids", "sweatshirt", "fleece"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000040/nokshi/winter-kids-5.jpg",
+    "color": "#c2410c"
+  },
+  {
+    "name": "Kids Wool Muffler & Beanie Set",
+    "nameBn": "কিডস উল মাফলার ও বিনি সেট",
+    "price": 990,
+    "category": "kids",
+    "sizes": [{ "s": "Free", "stock": 40 }],
+    "info": "শিশুদের কান ও গলা উষ্ণ রাখতে নরম টুপি ও মাফলার সেট।",
+    "infoEn": "Matching knit beanie and muffler set to keep kids warm.",
+    "tags": ["winter", "kids", "beanie", "muffler"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000041/nokshi/winter-kids-6.jpg",
+    "color": "#4338ca"
+  },
+  {
+    "name": "Kids Festive Winter Panjabi",
+    "nameBn": "কিডস ফেস্টিভ উইন্টার পাঞ্জাবি",
+    "price": 1950,
+    "category": "kids",
+    "sizes": [
+      { "s": "2-4Y", "stock": 5 },
+      { "s": "4-6Y", "stock": 7 },
+      { "s": "6-8Y", "stock": 6 },
+      { "s": "8-10Y", "stock": 4 }
+    ],
+    "info": "শীতের দাওয়াত ও উৎসবে পরার জন্য আরামদায়ক খাদি পাঞ্জাবি।",
+    "infoEn": "Festive winter panjabi for kids tailored for comfort and charm.",
+    "tags": ["winter", "kids", "panjabi", "festive"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000042/nokshi/winter-kids-7.jpg",
+    "color": "#7e22ce"
+  },
+  {
+    "name": "Kids Sherpa Zip Hoodie",
+    "nameBn": "কিডস শেরপা জিপ হুডি",
+    "price": 2150,
+    "category": "kids",
+    "sizes": [
+      { "s": "2-4Y", "stock": 5 },
+      { "s": "4-6Y", "stock": 6 },
+      { "s": "6-8Y", "stock": 5 },
+      { "s": "8-10Y", "stock": 4 }
+    ],
+    "info": "নরম শেরপা ফ্যাব্রিক ও জিপারসহ শিশুদের উষ্ণ হুডি।",
+    "infoEn": "Soft sherpa zip-up hoodie for kids on chilly mornings.",
+    "tags": ["winter", "kids", "sherpa", "hoodie"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000043/nokshi/winter-kids-8.jpg",
+    "color": "#a16207"
+  },
+  {
+    "name": "Kids Cable Knit Pullover",
+    "nameBn": "কিডস কেবল নিট পুলওভার",
+    "price": 1590,
+    "category": "kids",
+    "sizes": [
+      { "s": "2-4Y", "stock": 6 },
+      { "s": "4-6Y", "stock": 8 },
+      { "s": "6-8Y", "stock": 6 },
+      { "s": "8-10Y", "stock": 5 }
+    ],
+    "info": "ক্লাসিক কেবল নিট বুননে তৈরি শিশুদের উষ্ণ পুলওভার।",
+    "infoEn": "Classic cable-knit pullover for kids in soft winter yarn.",
+    "tags": ["winter", "kids", "cable-knit", "pullover"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000044/nokshi/winter-kids-9.jpg",
+    "color": "#374151"
+  },
+  {
+    "name": "Kids Thermal Lounge Set",
+    "nameBn": "কিডস থার্মাল লাউঞ্জ সেট",
+    "price": 1390,
+    "category": "kids",
+    "sizes": [
+      { "s": "2-4Y", "stock": 8 },
+      { "s": "4-6Y", "stock": 9 },
+      { "s": "6-8Y", "stock": 8 },
+      { "s": "8-10Y", "stock": 5 }
+    ],
+    "info": "রাতে ঘুমানোর ও ঘরে পরার জন্য নরম থার্মাল সেট।",
+    "infoEn": "Soft thermal sleep and lounge set for kids during winter.",
+    "tags": ["winter", "kids", "thermal", "lounge"],
+    "img": "https://res.cloudinary.com/demo/image/upload/v1730000045/nokshi/winter-kids-10.jpg",
+    "color": "#0369a1"
+  }
+]
