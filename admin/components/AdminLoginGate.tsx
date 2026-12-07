@@ -188,7 +188,7 @@ export default function AdminLoginGate({
               return;
             }
             try {
-              localStorage.setItem(LAST_EMAIL_KEY, user.email);
+              localStorage.setItem(LAST_EMAIL_KEY, user.email ?? '');
               sessionStorage.removeItem(LOCK_STORAGE_KEY);
             } catch {
               // ignore
