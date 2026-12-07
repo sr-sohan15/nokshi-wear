@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { WINTER_DEMO_PRODUCTS } from '@/lib/winterDemo';
 
+type ChatMessage = {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+};
+
 type ProductItem = {
   _id?: string;
   nameBn?: string;
@@ -44,9 +49,11 @@ const API_BASE = (
     : 'http://127.0.0.1:5000')
 ).replace(/\/+$/, '');
 
+const GROQ_MODELS = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'] as const;
+
 let cachedContext: CachedContext | null = null;
 
-async function fetchWithTimeout<T>(url: string, timeoutMs = 2000): Promise<T | null> {
+async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 2500): Promise<T | null> {
   try {
     const res = await fetch(url, {
       cache: 'no-store',
@@ -59,35 +66,37 @@ async function fetchWithTimeout<T>(url: string, timeoutMs = 2000): Promise<T | n
   }
 }
 
-async function getDynamicStoreContext(): Promise<{ catalog: string; storeInfo: string }> {
+async function getLiveStoreContext(): Promise<{ catalog: string; storeInfo: string }> {
   const now = Date.now();
   if (cachedContext && now < cachedContext.expiresAt) {
     return { catalog: cachedContext.catalog, storeInfo: cachedContext.storeInfo };
   }
 
   const [productsRes, settingsRes, orderCfgRes] = await Promise.all([
-    fetchWithTimeout<ProductItem[] | { products?: ProductItem[] }>(`${API_BASE}/api/products`),
-    fetchWithTimeout<StoreContextData>(`${API_BASE}/api/settings`),
-    fetchWithTimeout<StoreContextData>(`${API_BASE}/api/orders/config`),
+    fetchJsonWithTimeout<ProductItem[] | { products?: ProductItem[] }>(`${API_BASE}/api/products`),
+    fetchJsonWithTimeout<StoreContextData>(`${API_BASE}/api/settings`),
+    fetchJsonWithTimeout<StoreContextData>(`${API_BASE}/api/orders/config`),
   ]);
 
-  const rawList: ProductItem[] = Array.isArray(productsRes)
+  const rawProducts = Array.isArray(productsRes)
     ? productsRes
     : Array.isArray(productsRes?.products)
       ? productsRes.products
       : [];
 
-  const activeProducts = (rawList.length > 0 ? rawList : WINTER_DEMO_PRODUCTS).slice(0, 35);
+  const activeProducts = (rawProducts.length > 0 ? rawProducts : WINTER_DEMO_PRODUCTS).slice(0, 35);
 
   const catalog = activeProducts
     .map((p) => {
       const availSizes = (p.sizes || [])
-        .filter((sz) => sz.stock > 0)
+        .filter((sz) => (sz.stock ?? 0) > 0)
         .map((sz) => sz.s)
         .join('/');
-      const sizePart = availSizes ? ` | Sizes: ${availSizes}` : '';
-      const stockPart = typeof p.stock === 'number' && p.stock <= 0 ? ' [Out of stock]' : '';
-      return `${p.nameBn || p.name} (${p.name || ''}, ${p.category || 'wear'}) - ৳${p.price}${sizePart}${stockPart}`;
+      const sizeText = availSizes ? ` | Sizes: ${availSizes}` : '';
+      const stockText = typeof p.stock === 'number' && p.stock <= 0 ? ' [Out of stock]' : '';
+      const title = p.nameBn || p.name || 'Item';
+      const enTitle = p.name ? ` (${p.name})` : '';
+      return `${title}${enTitle} [${p.category || 'wear'}] - ৳${p.price ?? ''}${sizeText}${stockText}`;
     })
     .join(' ; ');
 
@@ -125,21 +134,30 @@ async function getDynamicStoreContext(): Promise<{ catalog: string; storeInfo: s
   cachedContext = {
     catalog,
     storeInfo,
-    expiresAt: now + 3 * 60_000,
+    expiresAt: now + 2 * 60_000,
   };
 
   return { catalog, storeInfo };
 }
 
-async function generateGroqReply(
+function sanitizeReply(raw: string): string {
+  return raw
+    .replace(/\*\*/g, '')
+    .replace(/^\s*[-*•]\s+/gm, '')
+    .trim();
+}
+
+async function callGroq(
   apiKey: string,
-  messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
-): Promise<{ reply: string | null; error?: string }> {
-  if (!apiKey) return { reply: null, error: 'GROQ_API_KEY missing in server env' };
-  const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+  messages: ChatMessage[]
+): Promise<{ reply: string | null; model?: string; error?: string }> {
+  if (!apiKey) {
+    return { reply: null, error: 'GROQ_API_KEY is missing' };
+  }
+
   let lastError = '';
 
-  for (const model of models) {
+  for (const model of GROQ_MODELS) {
     try {
       const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -147,117 +165,114 @@ async function generateGroqReply(
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
         },
-        signal: AbortSignal.timeout(9_000),
+        signal: AbortSignal.timeout(10_000),
         body: JSON.stringify({
           model,
-          temperature: 0.35,
-          max_tokens: 280,
+          temperature: 0.4,
+          max_tokens: 320,
           messages,
         }),
       });
 
       if (!response.ok) {
-        const errText = await response.text().catch(() => '');
-        lastError = `Groq ${model} (${response.status}): ${errText.slice(0, 120)}`;
+        const errBody = await response.text().catch(() => '');
+        lastError = `${model} (${response.status}): ${errBody.slice(0, 140)}`;
         continue;
       }
-      const data = await response.json();
-      const reply = data?.choices?.[0]?.message?.content?.trim();
-      if (reply) return { reply };
-    } catch (e) {
-      lastError = `Groq ${model} fetch error: ${(e as Error).message}`;
+
+      const data = (await response.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const content = data?.choices?.[0]?.message?.content;
+      if (typeof content === 'string' && content.trim()) {
+        return { reply: sanitizeReply(content), model };
+      }
+      lastError = `${model}: empty response`;
+    } catch (err) {
+      lastError = `${model}: ${(err as Error).message}`;
     }
   }
 
   return { reply: null, error: lastError };
 }
 
-async function generateBackendFallbackReply(
-  messages: Array<{ role: string; content: string }>,
-  lang?: string
-): Promise<string | null> {
-  try {
-    const res = await fetch(`${API_BASE}/api/ai/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(9_000),
-      body: JSON.stringify({ messages, lang }),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const reply = (data?.reply || data?.text || data?.message || '').trim();
-    return reply || null;
-  } catch {
-    return null;
-  }
-}
-
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const rawMessages = Array.isArray(body?.messages) ? body.messages : [];
-    const messages = rawMessages
+    const body = (await req.json().catch(() => ({}))) as {
+      messages?: Array<{ role?: unknown; content?: unknown }>;
+    };
+
+    const messages: Array<{ role: 'user' | 'assistant'; content: string }> = (
+      Array.isArray(body.messages) ? body.messages : []
+    )
       .filter(
-        (m: { role?: unknown; content?: unknown }) =>
+        (m): m is { role: 'user' | 'assistant'; content: string } =>
           (m?.role === 'user' || m?.role === 'assistant') &&
           typeof m?.content === 'string' &&
           m.content.trim().length > 0
       )
-      .slice(-6);
+      .slice(-8)
+      .map((m) => ({
+        role: m.role,
+        content: m.content.trim().slice(0, 600),
+      }));
 
-    if (!messages.length) {
+    if (!messages.length || messages[messages.length - 1].role !== 'user') {
       return NextResponse.json(
-        { reply: 'আসসালামু আলাইকুম! নকশি স্টাইল অ্যাসিস্ট্যান্টে স্বাগতম। কীভাবে সাহায্য করতে পারি?' },
+        { reply: 'আসসালামু আলাইকুম! নকশি AI-এ আপনাকে স্বাগতম। কীভাবে সাহায্য করতে পারি?' },
         { status: 200 }
       );
     }
 
     const groqApiKey = (process.env.GROQ_API_KEY || '').trim();
-    const { catalog, storeInfo } = await getDynamicStoreContext();
+    const { catalog, storeInfo } = await getLiveStoreContext();
 
-    const payloadMessages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
-      {
-        role: 'system',
-        content: `You are Nokshi's intelligent, warm fashion stylist and customer support assistant for a Bangladeshi online clothing brand.
+    const systemPrompt = `You are Nokshi AI, the warm, intelligent fashion stylist and customer support assistant for NOKSHI WEAR (a Bangladeshi clothing brand).
 Rules:
-1. Understand pure Bangla, English, Banglish (Bengali written in English letters), and severe spelling/typing mistakes effortlessly.
-2. Answer EXACTLY what the user asks—never give generic or unrelated replies. If they greet or ask how you are, respond warmly first.
-3. Always reply in natural Bangla script (বাংলা হরফে) when the user writes in Bangla or Banglish. Reply in English only if the user writes purely in English.
-4. Use ONLY the live store policies, contact info, founder info, and product catalog below—never invent prices, phone numbers, or products:
-Founder & Creator: [Md. Saidur Rahman Sohan (মো. সাইদুর রহমান সোহান) — Founder & Lead Software Developer of NOKSHI WEAR. He is a Computer Science & Engineering (CSE) graduate from BUBT and a full-stack web developer based in Mirpur, Dhaka. He designed and built this entire e-commerce platform and AI assistant to deliver authentic Bangladeshi heritage clothing with a modern shopping experience.]
+1. Understand pure Bangla, English, Banglish (Bengali written in Latin letters), and spelling/typing mistakes naturally.
+2. Answer ONLY what the user is asking right now. Do NOT repeat previous answers or dump product lists unless asked about products, prices, or outfits.
+3. Reply in natural Bangla script (বাংলা হরফে) for Bangla or Banglish queries. Reply in English only if the user writes purely in English.
+4. Ground all store facts, policies, founder info, and products strictly in the context below—never invent prices, phone numbers, or unavailable items:
+Founder & Creator: [Md. Saidur Rahman Sohan (মো. সাইদুর রহমান সোহান) — Founder & Lead Software Developer of NOKSHI WEAR. Computer Science & Engineering (CSE) graduate from BUBT and full-stack web developer based in Mirpur, Dhaka, who built this platform and AI assistant.]
 Store Info: [${storeInfo}]
 Catalog: [${catalog}]
-5. Keep answers concise (under 75 words), polite, helpful, and plain text (do not use ** bold markdown or bullet asterisks).`,
-      },
-      ...messages.map((m: { role: string; content: string }) => ({
-        role: (m.role === 'assistant' ? 'assistant' : 'user') as 'user' | 'assistant',
-        content: m.content.trim().slice(0, 600),
-      })),
+5. Keep replies concise (under 80 words), helpful, and plain text without markdown bold (**).`;
+
+    const payloadMessages: ChatMessage[] = [
+      { role: 'system', content: systemPrompt },
+      ...messages,
     ];
 
-    const groqResult = await generateGroqReply(groqApiKey, payloadMessages);
+    const groqResult = await callGroq(groqApiKey, payloadMessages);
+
     if (groqResult.reply) {
-      return NextResponse.json({ reply: groqResult.reply, source: 'groq' });
+      return NextResponse.json({
+        reply: groqResult.reply,
+        source: 'groq',
+        model: groqResult.model,
+      });
     }
 
-    const fallbackReply = await generateBackendFallbackReply(messages, body?.lang);
-    if (fallbackReply) {
+    const lastText = messages[messages.length - 1].content.toLowerCase();
+    if (/^(hi|hello|hey|assalamu|salam|হ্যালো|হাই|আসসালামু|সালাম|valo acho|kemon)/.test(lastText)) {
       return NextResponse.json({
-        reply: fallbackReply,
-        source: 'backend-fallback',
+        reply: 'ওয়ালাইকুম আসসালাম! আমি ভালো আছি, আলহামদুলিল্লাহ। নকশি AI-এ আপনাকে স্বাগতম—আজ কী জানতে চাচ্ছেন?',
+        source: 'local-fallback',
         groqDebug: groqResult.error,
       });
     }
 
     return NextResponse.json({
       reply:
-        'দুঃখিত, এই মুহূর্তে AI উত্তর দিতে সামান্য বিলম্ব হচ্ছে। সরাসরি সহায়তার জন্য কল বা WhatsApp করুন: 01724247815।',
+        'দুঃখিত, এই মুহূর্তে Groq AI সার্ভারে সাময়িক সমস্যা হচ্ছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন অথবা WhatsApp/কল করুন: 01724247815।',
+      source: 'local-fallback',
       groqDebug: groqResult.error,
     });
   } catch {
     return NextResponse.json({
       reply:
-        'সাময়িক নেটওয়ার্ক সমস্যার কারণে উত্তর দেওয়া যায়নি। জরুরি প্রয়োজনে WhatsApp বা কল করুন: 01724247815।',
+        'রিকোয়েস্ট প্রসেস করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন বা যোগাযোগ করুন: 01724247815।',
+      source: 'error-fallback',
     });
   }
 }

@@ -14,8 +14,7 @@ const nextConfig: NextConfig = {
 
     return [
       {
-        // /api/ai/chat বাদে বাকি সব /api/* রিকোয়েস্ট ব্যাকএন্ডে যাবে
-        source: '/api/:path((?!ai/chat$).*)',
+        source: '/api/:path((?!ai(?:/|$)).*)',
         destination: `${serverUrl}/api/:path*`,
       },
     ];
