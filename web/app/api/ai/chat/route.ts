@@ -134,9 +134,10 @@ async function getDynamicStoreContext(): Promise<{ catalog: string; storeInfo: s
 async function generateGroqReply(
   apiKey: string,
   messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
-): Promise<string | null> {
-  if (!apiKey) return null;
+): Promise<{ reply: string | null; error?: string }> {
+  if (!apiKey) return { reply: null, error: 'GROQ_API_KEY missing in server env' };
   const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+  let lastError = '';
 
   for (const model of models) {
     try {
@@ -155,16 +156,20 @@ async function generateGroqReply(
         }),
       });
 
-      if (!response.ok) continue;
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        lastError = `Groq ${model} (${response.status}): ${errText.slice(0, 120)}`;
+        continue;
+      }
       const data = await response.json();
       const reply = data?.choices?.[0]?.message?.content?.trim();
-      if (reply) return reply;
-    } catch {
-      // পরের মডেলে চেষ্টা করবে
+      if (reply) return { reply };
+    } catch (e) {
+      lastError = `Groq ${model} fetch error: ${(e as Error).message}`;
     }
   }
 
-  return null;
+  return { reply: null, error: lastError };
 }
 
 async function generateBackendFallbackReply(
@@ -218,7 +223,8 @@ Rules:
 1. Understand pure Bangla, English, Banglish (Bengali written in English letters), and severe spelling/typing mistakes effortlessly.
 2. Answer EXACTLY what the user asks—never give generic or unrelated replies. If they greet or ask how you are, respond warmly first.
 3. Always reply in natural Bangla script (বাংলা হরফে) when the user writes in Bangla or Banglish. Reply in English only if the user writes purely in English.
-4. Use ONLY the live store policies, contact info, and product catalog below—never invent prices, phone numbers, or products:
+4. Use ONLY the live store policies, contact info, founder info, and product catalog below—never invent prices, phone numbers, or products:
+Founder & Creator: [Md. Saidur Rahman Sohan (মো. সাইদুর রহমান সোহান) — Founder & Lead Software Developer of NOKSHI WEAR. He is a Computer Science & Engineering (CSE) graduate from BUBT and a full-stack web developer based in Mirpur, Dhaka. He designed and built this entire e-commerce platform and AI assistant to deliver authentic Bangladeshi heritage clothing with a modern shopping experience.]
 Store Info: [${storeInfo}]
 Catalog: [${catalog}]
 5. Keep answers concise (under 75 words), polite, helpful, and plain text (do not use ** bold markdown or bullet asterisks).`,
@@ -229,19 +235,25 @@ Catalog: [${catalog}]
       })),
     ];
 
-    // ১. প্রথমে Groq দিয়ে চেষ্টা করবে, ব্যর্থ হলে ২. ব্যাকএন্ডের Gemini (/api/ai/chat) ব্যবহার করবে
-    const reply =
-      (await generateGroqReply(groqApiKey, payloadMessages)) ||
-      (await generateBackendFallbackReply(messages, body?.lang));
+    const groqResult = await generateGroqReply(groqApiKey, payloadMessages);
+    if (groqResult.reply) {
+      return NextResponse.json({ reply: groqResult.reply, source: 'groq' });
+    }
 
-    if (!reply) {
+    const fallbackReply = await generateBackendFallbackReply(messages, body?.lang);
+    if (fallbackReply) {
       return NextResponse.json({
-        reply:
-          'দুঃখিত, এই মুহূর্তে AI উত্তর দিতে সামান্য বিলম্ব হচ্ছে। সরাসরি সহায়তার জন্য কল বা WhatsApp করুন: 01724247815।',
+        reply: fallbackReply,
+        source: 'backend-fallback',
+        groqDebug: groqResult.error,
       });
     }
 
-    return NextResponse.json({ reply });
+    return NextResponse.json({
+      reply:
+        'দুঃখিত, এই মুহূর্তে AI উত্তর দিতে সামান্য বিলম্ব হচ্ছে। সরাসরি সহায়তার জন্য কল বা WhatsApp করুন: 01724247815।',
+      groqDebug: groqResult.error,
+    });
   } catch {
     return NextResponse.json({
       reply:

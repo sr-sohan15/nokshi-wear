@@ -228,9 +228,6 @@ export default function ChatWidget() {
     return [
       settings.founderAvatarUrl,
       settings.supportAvatarUrl,
-      '/founder.jpg',
-      '/founder.png',
-      '/admin.jpg',
       settings.appIconUrl,
     ].filter((x): x is string => Boolean(x && x.trim()));
   }, [settings]);
@@ -353,21 +350,20 @@ export default function ChatWidget() {
             style={{ transformOrigin: 'bottom right' }}
             className="fixed bottom-[4.75rem] right-2.5 z-40 flex h-[min(560px,78dvh)] w-[calc(100vw-1.25rem)] max-w-[385px] flex-col overflow-hidden rounded-[26px] border border-stone-200/90 bg-stone-50 shadow-[0_24px_70px_-15px_rgba(0,0,0,0.28)] dark:border-stone-800 dark:bg-stone-950 sm:bottom-[5.25rem] sm:right-5"
           >
-            {/* HOME TAB (Koyeb / Intercom Style Hero + Cards) */}
+            {/* HOME TAB */}
             {tab === 'home' && (
               <div className="relative flex-1 overflow-y-auto overscroll-contain">
-                {/* সফট লাক্সারি গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-amber-200/85 via-amber-100/45 to-transparent dark:from-amber-500/25 dark:via-amber-950/15 dark:to-transparent"
                 />
 
                 <div className="relative p-5 pb-6">
-                  {/* টপ বার: ব্র্যান্ড + তোমার ছবি + ক্লোজ বাটন */}
+                  {/* টপ বার */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <span className="grid h-9 w-9 place-items-center rounded-xl bg-stone-950 text-xs font-black tracking-wider text-amber-400 shadow-sm dark:bg-amber-400 dark:text-stone-950">
-                        ✦
+                        AI
                       </span>
                       <div>
                         <span className="block text-base font-extrabold tracking-tight text-stone-950 dark:text-white">
@@ -380,7 +376,6 @@ export default function ChatWidget() {
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      {/* তোমার প্রোফাইল ছবি */}
                       <div className="relative">
                         {currentAvatar ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -423,7 +418,7 @@ export default function ChatWidget() {
                     </h2>
                   </div>
 
-                  {/* স্ট্যাটাস কার্ড (All systems operational স্টাইল) */}
+                  {/* স্ট্যাটাস কার্ড */}
                   <div className="mt-5 flex items-center gap-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-sm dark:border-stone-800 dark:bg-stone-900">
                     <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-500 text-xs font-bold text-white shadow-xs">
                       ✓
@@ -445,7 +440,7 @@ export default function ChatWidget() {
                     <div className="p-4">
                       <p className="text-xs font-bold text-stone-900 dark:text-stone-100">
                         {bn
-                          ? 'পোশাক, সাইজ বা অর্ডার নিয়ে প্রশ্ন আছে?'
+                          ? 'পোশাক, সাইজ বা অর্ডার নিয়ে প্রশ্ন আছে?'
                           : 'Need outfit advice, sizing, or order help?'}
                       </p>
                       <p className="mt-1 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
@@ -483,7 +478,7 @@ export default function ChatWidget() {
                     </div>
                   </div>
 
-                  {/* নিচের ২টি শর্টকাট কার্ড (Track + WhatsApp) */}
+                  {/* নিচের ২টি শর্টকাট কার্ড */}
                   <div className="mt-3 grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
@@ -529,7 +524,6 @@ export default function ChatWidget() {
             {/* MESSAGES TAB */}
             {tab === 'chat' && (
               <>
-                {/* মিনি চ্যাট হেডার */}
                 <div className="flex items-center justify-between border-b border-stone-200/80 bg-gradient-to-r from-amber-100/70 via-white to-white px-4 py-3 dark:border-stone-800 dark:from-stone-900 dark:via-stone-950 dark:to-stone-950">
                   <div className="flex items-center gap-2.5">
                     <div className="relative">
@@ -638,7 +632,7 @@ export default function ChatWidget() {
                   <div>
                     <p className="text-xs font-bold text-stone-950 dark:text-white">{t('track')}</p>
                     <p className="text-[10px] text-stone-500">
-                      {bn ? 'ফোন ও অর্ডার আইডি দিয়ে খুঁজুন' : 'Check with phone & order ref'}
+                      {bn ? 'ফোন ও অর্ডার আইডি দিয়ে খুঁজুন' : 'Check with phone & order ref'}
                     </p>
                   </div>
                   <button
@@ -701,7 +695,7 @@ export default function ChatWidget() {
               </div>
             )}
 
-            {/* বটম নেভিগেশন বার (Home / Messages / Track) */}
+            {/* বটম নেভিগেশন বার */}
             <nav
               aria-label="Assistant Navigation"
               className="grid grid-cols-3 border-t border-stone-200/90 bg-white py-1.5 dark:border-stone-800 dark:bg-stone-900"
@@ -758,7 +752,7 @@ export default function ChatWidget() {
         )}
       </AnimatePresence>
 
-      {/* ডান কোণায় ফ্লোটিং অ্যাকশন বাটন */}
+      {/* ডান কোণায় ফ্লোটিং অ্যাকশন বাটন */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -792,7 +786,7 @@ export default function ChatWidget() {
               <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           ) : (
-            <span className="text-lg font-black">✦</span>
+            <span className="text-sm font-black tracking-wider">AI</span>
           )}
         </motion.button>
       </motion.div>
