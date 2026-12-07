@@ -149,7 +149,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    <html lang="bn" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${fontBn.variable} ${fontEn.variable} flex min-h-dvh flex-col overflow-x-clip bg-stone-50 font-sans text-stone-900 antialiased selection:bg-gold/30 selection:text-stone-950 transition-colors dark:bg-stone-950 dark:text-stone-100`}
       >

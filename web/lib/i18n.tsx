@@ -70,7 +70,7 @@ const Ctx = createContext<{ lang: Lang; t: (k: K) => string; toggle: () => void 
 export const useI18n = () => useContext(Ctx);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>('bn');
+  const [lang, setLang] = useState<Lang>('en');
 
   useEffect(() => {
     try {
@@ -78,6 +78,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       if (saved === 'en' || saved === 'bn') {
         setLang(saved);
         document.documentElement.lang = saved;
+      } else {
+        document.documentElement.lang = 'en';
       }
     } catch {
       /* ignore storage access errors */

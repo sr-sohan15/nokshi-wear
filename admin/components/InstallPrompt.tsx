@@ -200,7 +200,7 @@ export default function InstallPrompt() {
 
   return (
     <aside
-      aria-label={isUpdateMode ? 'App Update Available' : 'Install Admin Console'}
+      aria-label={isUpdateMode ? 'App Update Available' : 'Install Admin App'}
       className="fixed bottom-4 inset-x-3 z-50 rounded-xl border border-amber-500/30 bg-stone-950/95 p-3.5 text-stone-100 shadow-2xl backdrop-blur-md sm:bottom-5 sm:right-5 sm:left-auto sm:w-[375px] sm:p-4"
     >
       <div className="flex items-center justify-between gap-3">
@@ -266,7 +266,7 @@ export default function InstallPrompt() {
               onClick={handleInstallClick}
               className="rounded-md bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-stone-950 transition hover:bg-amber-400 active:scale-[0.98] disabled:opacity-60"
             >
-              {installing ? 'Installing...' : 'Install Console'}
+              {installing ? 'Installing...' : 'Install App'}
             </button>
           )
         )}
