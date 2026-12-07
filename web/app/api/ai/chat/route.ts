@@ -135,6 +135,7 @@ async function generateGroqReply(
   apiKey: string,
   messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
 ): Promise<string | null> {
+  if (!apiKey) return null;
   const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
 
   for (const model of models) {
@@ -145,7 +146,7 @@ async function generateGroqReply(
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
         },
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(9_000),
         body: JSON.stringify({
           model,
           temperature: 0.35,
@@ -159,11 +160,31 @@ async function generateGroqReply(
       const reply = data?.choices?.[0]?.message?.content?.trim();
       if (reply) return reply;
     } catch {
-      // পরের ফলব্যাক মডেলে চেষ্টা করবে
+      // পরের মডেলে চেষ্টা করবে
     }
   }
 
   return null;
+}
+
+async function generateBackendFallbackReply(
+  messages: Array<{ role: string; content: string }>,
+  lang?: string
+): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(9_000),
+      body: JSON.stringify({ messages, lang }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const reply = (data?.reply || data?.text || data?.message || '').trim();
+    return reply || null;
+  } catch {
+    return null;
+  }
 }
 
 export async function POST(req: Request) {
@@ -186,14 +207,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const groqApiKey = process.env.GROQ_API_KEY?.trim();
-    if (!groqApiKey) {
-      return NextResponse.json({
-        reply:
-          'AI অ্যাসিস্ট্যান্ট সাময়িকভাবে কনফিগার করা হয়নি। সরাসরি সহায়তার জন্য WhatsApp বা কল করুন: 01724247815।',
-      });
-    }
-
+    const groqApiKey = (process.env.GROQ_API_KEY || '').trim();
     const { catalog, storeInfo } = await getDynamicStoreContext();
 
     const payloadMessages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
@@ -215,7 +229,10 @@ Catalog: [${catalog}]
       })),
     ];
 
-    const reply = await generateGroqReply(groqApiKey, payloadMessages);
+    // ১. প্রথমে Groq দিয়ে চেষ্টা করবে, ব্যর্থ হলে ২. ব্যাকএন্ডের Gemini (/api/ai/chat) ব্যবহার করবে
+    const reply =
+      (await generateGroqReply(groqApiKey, payloadMessages)) ||
+      (await generateBackendFallbackReply(messages, body?.lang));
 
     if (!reply) {
       return NextResponse.json({
