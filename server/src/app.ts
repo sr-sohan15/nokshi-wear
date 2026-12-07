@@ -19,10 +19,13 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: false }));
 
-// কমা-সেপারেটেড একাধিক প্রোডাকশন ও লোকাল ডোমেইন সাপোর্ট
+// কমা-সেপারেটেড একাধিক প্রোডাকশন, প্রিভিউ ও লোকাল ডোমেইন সাপোর্ট
 const rawOrigins = [
   ...(env.CLIENT_URL ? env.CLIENT_URL.split(',') : []),
   ...(env.ADMIN_URL ? env.ADMIN_URL.split(',') : []),
+  ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : []),
+  'https://nokshi-wear-ruddy.vercel.app',
+  'https://nokshi-admin.vercel.app',
   'http://localhost:3000',
   'http://localhost:3001',
   'http://127.0.0.1:3000',
@@ -39,14 +42,20 @@ app.use(
       // Postman, সার্ভার-টু-সার্ভার বা একই অরিজিন রিকোয়েস্ট অনুমতি পাবে
       if (!origin) return callback(null, true);
       const cleanOrigin = origin.replace(/\/$/, '');
-      if (allowedOrigins.has(cleanOrigin)) {
+      if (
+        allowedOrigins.has(cleanOrigin) ||
+        /^https:\/\/nokshi-[a-z0-9-]+\.vercel\.app$/i.test(cleanOrigin)
+      ) {
         return callback(null, true);
       }
       // ডেভেলপমেন্ট মোডে লোকাল নেটওয়ার্ক (মোবাইল টেস্ট) অনুমতি পাবে
-      if (process.env.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):\d+$/.test(cleanOrigin)) {
+      if (
+        process.env.NODE_ENV !== 'production' &&
+        /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):\d+$/.test(cleanOrigin)
+      ) {
         return callback(null, true);
       }
-      return callback(new Error('Not allowed by CORS'));
+      return callback(new Error(`Not allowed by CORS: ${cleanOrigin}`));
     },
     credentials: true,
   })
