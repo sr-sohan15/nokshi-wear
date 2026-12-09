@@ -1,0 +1,56 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Server (API)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/nokshi-ts/server"
+      },
+      "isBackground": true,
+      "presentation": {
+        "group": "nokshi",
+        "panel": "dedicated",
+        "reveal": "always"
+      }
+    },
+    {
+      "label": "Web (Store)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/nokshi-ts/web"
+      },
+      "isBackground": true,
+      "presentation": {
+        "group": "nokshi",
+        "panel": "dedicated",
+        "reveal": "always"
+      }
+    },
+    {
+      "label": "Admin (ERP)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/nokshi-ts/admin"
+      },
+      "isBackground": true,
+      "presentation": {
+        "group": "nokshi",
+        "panel": "dedicated",
+        "reveal": "always"
+      }
+    },
+    {
+      "label": "Run All Nokshi",
+      "dependsOn": ["Server (API)", "Web (Store)", "Admin (ERP)"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
