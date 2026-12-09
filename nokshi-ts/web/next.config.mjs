@@ -22,17 +22,28 @@ const headers = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
+const backendBase = (
+  process.env.SERVER_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  (dev ? 'http://localhost:5000' : 'https://nokshi-api.vercel.app')
+).replace(/\/+$/, '');
+
 export default {
   poweredByHeader: false,
   async headers() {
     return [{ source: '/(.*)', headers }];
   },
-  // /api সার্ভারে পাঠানো হয়, ফলে কুকি same-origin থাকে (CORS/CSRF ঝুঁকি কমে)
   async rewrites() {
     return [
+      // Next.js-এর নিজস্ব /api/ai/chat রাউটকে অক্ষত রাখছি
+      {
+        source: '/api/ai/chat',
+        destination: '/api/ai/chat',
+      },
+      // বাকি সব /api রিকোয়েস্ট ব্যাকএন্ড সার্ভারে যাবে
       {
         source: '/api/:path*',
-        destination: `${process.env.SERVER_URL ?? 'http://localhost:5000'}/api/:path*`,
+        destination: `${backendBase}/api/:path*`,
       },
     ];
   },
