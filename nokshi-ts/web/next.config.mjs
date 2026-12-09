@@ -35,14 +35,8 @@ export default {
   },
   async rewrites() {
     return [
-      // Next.js-এর নিজস্ব /api/ai/chat রাউটকে অক্ষত রাখছি
       {
-        source: '/api/ai/chat',
-        destination: '/api/ai/chat',
-      },
-      // বাকি সব /api রিকোয়েস্ট ব্যাকএন্ড সার্ভারে যাবে
-      {
-        source: '/api/:path*',
+        source: '/api/:path((?!ai/chat$).*)',
         destination: `${backendBase}/api/:path*`,
       },
     ];
