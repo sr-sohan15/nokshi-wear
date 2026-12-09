@@ -103,7 +103,7 @@ const API_BASE = (
     : 'http://127.0.0.1:5000')
 ).replace(/\/+$/, '');
 
-// যে মডেলগুলো Groq-এ সচল থাকে সেগুলো রাখা হয়েছে (টোকেন সাশ্রয়ে কম max_tokens ব্যবহার করা হবে)
+// Groq-এর সচল মডেল তালিকা (অচল llama-3.1-8b-instant বাদ দেওয়া হয়েছে)
 const GROQ_MODELS = [
   'openai/gpt-oss-20b',
   'llama-3.3-70b-versatile',
@@ -218,7 +218,6 @@ async function getLiveStoreContext(): Promise<{
       ? productsRes.products
       : [];
 
-  // টোকেন লিমিট সাশ্রয়ী রাখতে ক্যাটালগের প্রথম ১২টি সচল আইটেম প্রম্পটে পাঠানো হয়
   const activeProducts = (
     rawProducts.length > 0 ? rawProducts : WINTER_DEMO_PRODUCTS
   ).slice(0, 12);
@@ -316,9 +315,6 @@ function sanitizeReply(raw: string): string {
     .trim();
 }
 
-/**
- * ০-টোকেন ইনস্ট্যান্ট উত্তর: কমন প্রশ্ন ও ফাউন্ডার/সিক্রেট লক প্রশ্নে সরাসরি দ্রুত উত্তর দেয়
- */
 function tryInstantAutoReply(
   latestUserMessage: string,
   history: ChatMessage[],
@@ -338,7 +334,6 @@ function tryInstantAutoReply(
   const lang = detectQueryLanguage(text);
   const lower = text.toLowerCase();
 
-  // গ্রিটিং / উপলব্ধতা
   if (
     /^(hi|hello|hey|assalamu\s*alaikum|salam|hlw|are\s*you\s*available|হ্যালো|হাই|আসসালামু\s*আলাইকুম|সালাম|কেমন\s*আছেন|kemon\s*achen|valo\s*achen|ki\s*hoiche(\s*vai)?)[!.?]*$/i.test(
       lower
@@ -349,7 +344,6 @@ function tryInstantAutoReply(
       : `Wa Alaikum Assalam! I am Nokshi AI at ${meta.brand}, online and ready to help with outfits, sizing, or placing an order.`;
   }
 
-  // ডেলিভারি চার্জ
   if (
     /(delivery\s*(charge|fee|cost|koto)|shipping\s*(charge|fee)|ডেলিভারি\s*(চার্জ|ফি|কত)|কুরিয়ার\s*চার্জ)/i.test(
       lower
@@ -361,7 +355,6 @@ function tryInstantAutoReply(
       : `Delivery is ৳${meta.dhakaFee} inside Dhaka (1–2 days) and ৳${meta.outsideFee} outside Dhaka (2–4 days). Orders of ৳${meta.freeAbove} or more get free delivery!`;
   }
 
-  // পেমেন্ট / বিকাশ / নগদ
   if (
     /(payment\s*method|kivabe\s*pay|bkash\s*number|nagad\s*number|cod\s*ache|পেমেন্ট|বিকাশ\s*নম্বর|নগদ\s*নম্বর|ক্যাশ\s*অন)/i.test(
       lower
@@ -373,7 +366,6 @@ function tryInstantAutoReply(
       : `You can pay via Cash on Delivery (COD), bKash (${meta.bkashNo}), or Nagad (${meta.nagadNo}).`;
   }
 
-  // ঠিকানা ও হেল্পলাইন
   if (
     /(showroom|shop\s*address|store\s*address|office\s*address|helpline|hotline|whatsapp\s*number|দোকান\s*কোথায়|শো-রুম|শোরুম|অফিস\s*ঠিকানা|হোয়াটসঅ্যাপ|যোগাযোগ\s*নম্বর)/i.test(
       lower
@@ -385,7 +377,6 @@ function tryInstantAutoReply(
       : `Our location is ${meta.address}. For support, call or WhatsApp ${meta.phone} (${meta.openHour}:00 – ${meta.closeHour}:00 Dhaka Time).`;
   }
 
-  // এক্সচেঞ্জ পলিসি
   if (
     /(exchange\s*policy|return\s*policy|ferot|bodol|এক্সচেঞ্জ|রিটার্ন|ফেরত|বদল)/i.test(
       lower
@@ -396,7 +387,6 @@ function tryInstantAutoReply(
       : `You can easily exchange unused items with original tags intact within ${meta.exchangeDays} days of delivery.`;
   }
 
-  // অর্ডার ট্র্যাকিং
   if (
     /(how\s*to\s*track|order\s*track|track\s*kivabe|অর্ডার\s*ট্র্যাক|পার্সেল\s*কোথায়|ট্র্যাক\s*করব)/i.test(
       lower
@@ -407,7 +397,6 @@ function tryInstantAutoReply(
       : `Tap the "Track" tab in the bottom navigation bar and enter your phone number along with your 6-digit Order ID to see live status.`;
   }
 
-  // সম্পর্ক / গার্লফ্রেন্ড সিক্রেট লক (৩য় বার জিজ্ঞেস করলে সুমাইয়ার নাম প্রকাশ)
   const relTopic = FOUNDER_TOPICS.find((t) => t.key === 'relationship');
   if (relTopic && relTopic.keywords.test(text)) {
     const prevUserMsgs = history
@@ -423,7 +412,6 @@ function tryInstantAutoReply(
     return lang === 'bn' ? 'আমি জানি না।' : "I don't know.";
   }
 
-  // বট পরিচয় ("tumi ke")
   if (/^(tumi\s*ke|who\s*are\s*you|তুমি\s*কে)[!.?]*$/i.test(lower)) {
     return lang === 'bn'
       ? `আমি নকশি AI—${meta.brand}-এর অফিসিয়াল অ্যাসিস্ট্যান্ট ও ফ্যাশন কনসিয়ার্জ। আমাকে ডিজাইন ও কনফিগার করেছেন আমাদের সম্মানিত প্রতিষ্ঠাতা ও Software Engineer মো. সাইদুর রহমান সোহান।`
@@ -433,9 +421,6 @@ function tryInstantAutoReply(
   return null;
 }
 
-/**
- * সব এক্সটার্নাল API ব্যর্থ হলে কনটেক্সট বুঝে অর্ডার তথ্য বা প্রোডাক্ট তথ্য থেকে সহায়ক উত্তর দেয়
- */
 function buildSmartLocalFallback(
   latestUserMessage: string,
   productsList: ProductItem[],
@@ -602,10 +587,9 @@ function buildSmartLocalFallback(
 
     return lang === 'bn'
       ? `অবশ্যই, আপনার অর্ডারটি নিতে সাহায্য করছি।${collectedSummary.length ? ` এখন পর্যন্ত পাওয়া তথ্য: ${collectedSummary.join(' | ')}।` : ''} অর্ডার সম্পন্ন করতে অনুগ্রহ করে ${missing.join(', ')} লিখে জানান।`
-      : `Happy to help with your order.${collectedSummary.length ? ` Noted so far: ${collectedSummary.join(' | ')}.` : ''} Please share ${missing.join(', ')} to proceed.`;
+      : `Happy to help with your order.${collectedSummary.length ? ` Noted so far: ${collectedSummary.join(' | ')}`. : ''} Please share ${missing.join(', ')} to proceed.`;
   }
 
-  // প্রোডাক্ট / কালেকশন / দাম চাইলে ক্যাটালগ থেকে কয়েকটি আইটেম দেখায়
   if (
     /(product|item|collection|price|dam|koto|taka|shirt|panjabi|hoodie|jacket|প্রোডাক্ট|কালেকশন|দাম|কত|পোশাক)/i.test(
       lower
@@ -766,12 +750,15 @@ async function callGroqChain(messages: ChatMessage[]): Promise<AiResult> {
         if (!response.ok) {
           const errText = await response.text().catch(() => '');
           lastError = `Groq key#${kIdx + 1} ${model} (${response.status}): ${errText.slice(0, 140)}`;
-          if (
-            response.status === 401 ||
-            response.status === 403 ||
-            response.status === 429
-          ) {
+
+          if (response.status === 401 || response.status === 403) {
             break;
+          }
+          if (response.status === 404 || response.status === 400) {
+            continue;
+          }
+          if (response.status === 429) {
+            continue;
           }
           continue;
         }
@@ -990,7 +977,6 @@ export async function POST(req: Request) {
       await getLiveStoreContext();
     const latestUserMessage = messages[messages.length - 1].content;
 
-    // ১. ০-টোকেন ইনস্ট্যান্ট উত্তর
     const instantReply = tryInstantAutoReply(
       latestUserMessage,
       messages.slice(0, -1),
@@ -1014,7 +1000,6 @@ export async function POST(req: Request) {
       ...messages,
     ];
 
-    // ২. Groq -> Gemini -> OpenRouter ফলব্যাক চেইন (ডুপ্লিকেট কল ছাড়া)
     let aiOutcome = await callGroqChain(payloadMessages);
     if (!aiOutcome.reply) {
       aiOutcome = await callGeminiChain(systemPrompt, messages);
@@ -1034,7 +1019,6 @@ export async function POST(req: Request) {
       });
     }
 
-    // ৩. সব এক্সটার্নাল API ব্যর্থ হলে স্মার্ট লোকাল উত্তর (কাস্টমার কখনো আটকে থাকবে না)
     const smartReply = buildSmartLocalFallback(
       latestUserMessage,
       productsList,
