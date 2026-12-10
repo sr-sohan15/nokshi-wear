@@ -1,11 +1,4 @@
 import { NextResponse } from 'next/server';
-import { WINTER_DEMO_PRODUCTS } from '@/lib/winterDemo';
-import {
-  buildFounderContextBlock,
-  detectQueryLanguage,
-  FOUNDER_TOPICS,
-} from '@/lib/founderProfile';
-import { buildStoreKnowledgeBlock } from '@/lib/storeKnowledge';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -95,6 +88,48 @@ type AiOrderPayload = {
   trx?: string;
 };
 
+const FALLBACK_PRODUCTS: ProductItem[] = [
+  {
+    nameBn: 'উইন্টার প্রিমিয়াম হুডি',
+    name: 'Winter Premium Hoodie',
+    price: 1290,
+    category: 'men',
+    sizes: [
+      { s: 'M', stock: 10 },
+      { s: 'L', stock: 10 },
+      { s: 'XL', stock: 10 },
+    ],
+  },
+  {
+    nameBn: 'কটন পাঞ্জাবি',
+    name: 'Cotton Panjabi',
+    price: 1550,
+    category: 'men',
+    sizes: [
+      { s: 'M', stock: 8 },
+      { s: 'L', stock: 8 },
+      { s: 'XL', stock: 8 },
+    ],
+  },
+  {
+    nameBn: 'জামদানি শাড়ি',
+    name: 'Jamdani Saree',
+    price: 4800,
+    category: 'women',
+  },
+  {
+    nameBn: 'কিডস উইন্টার সোয়েটার',
+    name: 'Kids Winter Sweater',
+    price: 990,
+    category: 'kids',
+    sizes: [
+      { s: 'S', stock: 6 },
+      { s: 'M', stock: 6 },
+      { s: 'L', stock: 6 },
+    ],
+  },
+];
+
 const API_BASE = (
   process.env.SERVER_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
@@ -103,7 +138,7 @@ const API_BASE = (
     : 'http://127.0.0.1:5000')
 ).replace(/\/+$/, '');
 
-// Groq-এর সচল মডেল তালিকা (অচল llama-3.1-8b-instant বাদ দেওয়া হয়েছে)
+// Groq-এর সচল মডেল তালিকা (অচল llama-3.1-8b-instant বাদ দেওয়া হয়েছে)
 const GROQ_MODELS = [
   'openai/gpt-oss-20b',
   'llama-3.3-70b-versatile',
@@ -121,6 +156,56 @@ const OPENROUTER_FREE_MODELS = [
 
 let cachedContext: CachedContext | null = null;
 let keyRotationIndex = 0;
+
+function detectQueryLanguage(text: string): 'bn' | 'en' {
+  const banglaChars = (text.match(/[\u0980-\u09FF]/g) || []).length;
+  if (banglaChars > 0) return 'bn';
+
+  if (
+    /\b(kemon|achen|valo|koto|dam|kivabe|kinbo|nibo|thikana|pabena|ache|nai|salam|assalamu|tumi|ami|apni|ke|ki|kno|keno|vul|bhul|bhalo|mon|bhalobasa)\b/i.test(
+      text
+    )
+  ) {
+    return 'bn';
+  }
+
+  return 'en';
+}
+
+function buildFounderContextBlock(
+  latestUserMessage: string,
+  history: ChatMessage[]
+): string {
+  const lower = latestUserMessage.toLowerCase();
+  const isRelationshipAsk =
+    /\b(gf|girlfriend|bf|boyfriend|love|crush|biye|marriage|married|single|relationship|প্রেম|ভালোবাসা|গার্লফ্রেন্ড|বয়ফ্রেন্ড|বিয়ে|বিবাহিত|সম্পর্ক)\b/i.test(
+      lower
+    );
+
+  if (isRelationshipAsk) {
+    const prevCount = history
+      .filter((m) => m.role === 'user')
+      .filter((m) =>
+        /\b(gf|girlfriend|bf|boyfriend|love|crush|biye|marriage|married|single|relationship|প্রেম|ভালোবাসা|গার্লফ্রেন্ড|বয়ফ্রেন্ড|বিয়ে|বিবাহিত|সম্পর্ক)\b/i.test(
+          m.content.toLowerCase()
+        )
+      ).length;
+
+    if (prevCount + 1 >= 3) {
+      return 'FOUNDER POLICY: Personal relationship details of the founder are private and not publicly confirmed.';
+    }
+    return 'FOUNDER POLICY: If asked about personal relationship status, state politely that you do not know.';
+  }
+
+  return 'FOUNDER & IDENTITY: You are Nokshi AI, official fashion assistant of NOKSHI WEAR, built and configured by Founder & Software Engineer Md. Saidur Rahman Sohan.';
+}
+
+function buildStoreKnowledgeBlock(
+  _latestUserMessage: string,
+  storeInfo: string
+): string {
+  return `STORE INFORMATION:\n${storeInfo}`;
+}
 
 function parseKeyList(raw: string): string[] {
   return Array.from(
@@ -219,7 +304,7 @@ async function getLiveStoreContext(): Promise<{
       : [];
 
   const activeProducts = (
-    rawProducts.length > 0 ? rawProducts : WINTER_DEMO_PRODUCTS
+    rawProducts.length > 0 ? rawProducts : FALLBACK_PRODUCTS
   ).slice(0, 12);
 
   const catalog = activeProducts
@@ -397,17 +482,24 @@ function tryInstantAutoReply(
       : `Tap the "Track" tab in the bottom navigation bar and enter your phone number along with your 6-digit Order ID to see live status.`;
   }
 
-  const relTopic = FOUNDER_TOPICS.find((t) => t.key === 'relationship');
-  if (relTopic && relTopic.keywords.test(text)) {
+  if (
+    /\b(gf|girlfriend|bf|boyfriend|love|crush|biye|marriage|married|single|relationship|প্রেম|ভালোবাসা|গার্লফ্রেন্ড|বয়ফ্রেন্ড|বিয়ে|বিবাহিত|সম্পর্ক)\b/i.test(
+      text
+    )
+  ) {
     const prevUserMsgs = history
       .filter((m) => m.role === 'user')
       .map((m) => m.content);
     const attempts = [...prevUserMsgs, text].filter((m) =>
-      relTopic.keywords.test(m)
+      /\b(gf|girlfriend|bf|boyfriend|love|crush|biye|marriage|married|single|relationship|প্রেম|ভালোবাসা|গার্লফ্রেন্ড|বয়ফ্রেন্ড|বিয়ে|বিবাহিত|সম্পর্ক)\b/i.test(
+        m
+      )
     ).length;
 
-    if (attempts >= (relTopic.unlockAfterAttempts ?? 3)) {
-      return lang === 'bn' ? relTopic.bn : relTopic.en;
+    if (attempts >= 3) {
+      return lang === 'bn'
+        ? 'প্রতিষ্ঠাতার ব্যক্তিগত সম্পর্ক সংক্রান্ত তথ্য এখানে সংরক্ষিত নেই।'
+        : 'Personal relationship details of the founder are not available here.';
     }
     return lang === 'bn' ? 'আমি জানি না।' : "I don't know.";
   }
@@ -450,14 +542,9 @@ function buildSmartLocalFallback(
       /\b(ke|who|about|details|info|পরিচয়|কে)\b/i.test(lower));
 
   if (hasExplicitFounderAsk) {
-    const creatorTopic = FOUNDER_TOPICS.find((t) => t.key === 'creator');
-    const identityTopic = FOUNDER_TOPICS.find((t) => t.key === 'identity');
-    if (creatorTopic && creatorTopic.keywords.test(latestUserMessage)) {
-      return lang === 'bn' ? creatorTopic.bn : creatorTopic.en;
-    }
-    if (identityTopic) {
-      return lang === 'bn' ? identityTopic.bn : identityTopic.en;
-    }
+    return lang === 'bn'
+      ? `নকশি ওয়্যার-এর প্রতিষ্ঠাতা ও Software Engineer হলেন মো. সাইদুর রহমান সোহান। আমি নকশি AI, ${meta.brand}-এর অফিসিয়াল অ্যাসিস্ট্যান্ট।`
+      : `The Founder & Software Engineer of ${meta.brand} is Md. Saidur Rahman Sohan, and I am Nokshi AI, the official store assistant.`;
   }
 
   const isInOrderFlow =
@@ -587,7 +674,7 @@ function buildSmartLocalFallback(
 
     return lang === 'bn'
       ? `অবশ্যই, আপনার অর্ডারটি নিতে সাহায্য করছি।${collectedSummary.length ? ` এখন পর্যন্ত পাওয়া তথ্য: ${collectedSummary.join(' | ')}।` : ''} অর্ডার সম্পন্ন করতে অনুগ্রহ করে ${missing.join(', ')} লিখে জানান।`
-      : `Happy to help with your order.${collectedSummary.length ? ` Noted so far: ${collectedSummary.join(' | ')}`. : ''} Please share ${missing.join(', ')} to proceed.`;
+      : `Happy to help with your order.${collectedSummary.length ? ` Noted so far: ${collectedSummary.join(' | ')}.` : ''} Please share ${missing.join(', ')} to proceed.`;
   }
 
   if (
