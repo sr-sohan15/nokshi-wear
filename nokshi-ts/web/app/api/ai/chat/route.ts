@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { matchPreTrainedQA, detectPromptLanguage } from '@/lib/preTrainedQA';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -138,7 +139,6 @@ const API_BASE = (
     : 'http://127.0.0.1:5000')
 ).replace(/\/+$/, '');
 
-// Groq-এর সচল মডেল তালিকা (অচল llama-3.1-8b-instant বাদ দেওয়া হয়েছে)
 const GROQ_MODELS = [
   'openai/gpt-oss-20b',
   'llama-3.3-70b-versatile',
@@ -156,21 +156,6 @@ const OPENROUTER_FREE_MODELS = [
 
 let cachedContext: CachedContext | null = null;
 let keyRotationIndex = 0;
-
-function detectQueryLanguage(text: string): 'bn' | 'en' {
-  const banglaChars = (text.match(/[\u0980-\u09FF]/g) || []).length;
-  if (banglaChars > 0) return 'bn';
-
-  if (
-    /\b(kemon|achen|valo|koto|dam|kivabe|kinbo|nibo|thikana|pabena|ache|nai|salam|assalamu|tumi|ami|apni|ke|ki|kno|keno|vul|bhul|bhalo|mon|bhalobasa)\b/i.test(
-      text
-    )
-  ) {
-    return 'bn';
-  }
-
-  return 'en';
-}
 
 function buildFounderContextBlock(
   latestUserMessage: string,
@@ -416,7 +401,7 @@ function tryInstantAutoReply(
     );
   if (isOngoingOrderFlow) return null;
 
-  const lang = detectQueryLanguage(text);
+  const lang = detectPromptLanguage(text);
   const lower = text.toLowerCase();
 
   if (
@@ -427,59 +412,6 @@ function tryInstantAutoReply(
     return lang === 'bn'
       ? `ওয়ালাইকুম আসসালাম! আমি নকশি AI—${meta.brand}-এ আপনাকে স্বাগতম। আমি একদম সচল আছি; পোশাক পছন্দ করা, সাইজ পরামর্শ বা সরাসরি অর্ডার করতে কীভাবে সাহায্য করতে পারি?`
       : `Wa Alaikum Assalam! I am Nokshi AI at ${meta.brand}, online and ready to help with outfits, sizing, or placing an order.`;
-  }
-
-  if (
-    /(delivery\s*(charge|fee|cost|koto)|shipping\s*(charge|fee)|ডেলিভারি\s*(চার্জ|ফি|কত)|কুরিয়ার\s*চার্জ)/i.test(
-      lower
-    ) &&
-    !/(order|kinbo|nibo|অর্ডার|কিনব|নিব)/i.test(lower)
-  ) {
-    return lang === 'bn'
-      ? `ঢাকার ভেতরে ডেলিভারি চার্জ ৳${meta.dhakaFee} (১–২ দিন) এবং ঢাকার বাইরে ৳${meta.outsideFee} (২–৪ দিন)। তবে ৳${meta.freeAbove} বা তার বেশি অর্ডারে ডেলিভারি সম্পূর্ণ ফ্রি!`
-      : `Delivery is ৳${meta.dhakaFee} inside Dhaka (1–2 days) and ৳${meta.outsideFee} outside Dhaka (2–4 days). Orders of ৳${meta.freeAbove} or more get free delivery!`;
-  }
-
-  if (
-    /(payment\s*method|kivabe\s*pay|bkash\s*number|nagad\s*number|cod\s*ache|পেমেন্ট|বিকাশ\s*নম্বর|নগদ\s*নম্বর|ক্যাশ\s*অন)/i.test(
-      lower
-    ) &&
-    !/(order|kinbo|nibo|অর্ডার|কিনব|নিব)/i.test(lower)
-  ) {
-    return lang === 'bn'
-      ? `আপনি সম্পূর্ণ ক্যাশ অন ডেলিভারি (COD), bKash (${meta.bkashNo}) অথবা Nagad (${meta.nagadNo})-এর মাধ্যমে পেমেন্ট করতে পারবেন।`
-      : `You can pay via Cash on Delivery (COD), bKash (${meta.bkashNo}), or Nagad (${meta.nagadNo}).`;
-  }
-
-  if (
-    /(showroom|shop\s*address|store\s*address|office\s*address|helpline|hotline|whatsapp\s*number|দোকান\s*কোথায়|শো-রুম|শোরুম|অফিস\s*ঠিকানা|হোয়াটসঅ্যাপ|যোগাযোগ\s*নম্বর)/i.test(
-      lower
-    ) &&
-    !/(ceo|founder|sohan|সোহান|প্রতিষ্ঠাতা)/i.test(lower)
-  ) {
-    return lang === 'bn'
-      ? `আমাদের ঠিকানা: ${meta.address}। যেকোনো সহায়তায় কল বা WhatsApp করুন: ${meta.phone} (সকাল ${meta.openHour}:০০ – রাত ${meta.closeHour}:০০)।`
-      : `Our location is ${meta.address}. For support, call or WhatsApp ${meta.phone} (${meta.openHour}:00 – ${meta.closeHour}:00 Dhaka Time).`;
-  }
-
-  if (
-    /(exchange\s*policy|return\s*policy|ferot|bodol|এক্সচেঞ্জ|রিটার্ন|ফেরত|বদল)/i.test(
-      lower
-    )
-  ) {
-    return lang === 'bn'
-      ? `পণ্য হাতে পাওয়ার ${meta.exchangeDays} দিনের মধ্যে ট্যাগ অক্ষত ও অব্যবহৃত অবস্থায় থাকলে আপনি সহজেই সাইজ বা প্রোডাক্ট এক্সচেঞ্জ করতে পারবেন।`
-      : `You can easily exchange unused items with original tags intact within ${meta.exchangeDays} days of delivery.`;
-  }
-
-  if (
-    /(how\s*to\s*track|order\s*track|track\s*kivabe|অর্ডার\s*ট্র্যাক|পার্সেল\s*কোথায়|ট্র্যাক\s*করব)/i.test(
-      lower
-    )
-  ) {
-    return lang === 'bn'
-      ? `নিচের নেভিগেশন বারের "Track" ট্যাবে গিয়ে আপনার মোবাইল নম্বর এবং ৬ ডিজিটের অর্ডার নম্বরটি দিলে পার্সেলের লাইভ অবস্থা দেখতে পারবেন।`
-      : `Tap the "Track" tab in the bottom navigation bar and enter your phone number along with your 6-digit Order ID to see live status.`;
   }
 
   if (
@@ -519,7 +451,7 @@ function buildSmartLocalFallback(
   meta: StoreMeta,
   history: ChatMessage[] = []
 ): string {
-  const lang = detectQueryLanguage(latestUserMessage);
+  const lang = detectPromptLanguage(latestUserMessage);
   const lower = latestUserMessage.toLowerCase();
 
   const conversationText = [
@@ -533,20 +465,6 @@ function buildSmartLocalFallback(
       lower
     );
 
-  const hasExplicitFounderAsk =
-    /\b(founder|ceo|creator|developer|maker|who\s*(made|built|created)\s*(you|this|nokshi)|প্রতিষ্ঠাতা|নির্মাতা|কে\s*বানিয়েছে|কে\s*বানাছে|কে\s*তৈরি\s*করেছে)\b/i.test(
-      lower
-    ) ||
-    (!looksLikeOrderDetails &&
-      /\bsohan\b/i.test(lower) &&
-      /\b(ke|who|about|details|info|পরিচয়|কে)\b/i.test(lower));
-
-  if (hasExplicitFounderAsk) {
-    return lang === 'bn'
-      ? `নকশি ওয়্যার-এর প্রতিষ্ঠাতা ও Software Engineer হলেন মো. সাইদুর রহমান সোহান। আমি নকশি AI, ${meta.brand}-এর অফিসিয়াল অ্যাসিস্ট্যান্ট।`
-      : `The Founder & Software Engineer of ${meta.brand} is Md. Saidur Rahman Sohan, and I am Nokshi AI, the official store assistant.`;
-  }
-
   const isInOrderFlow =
     /(order|kinbo|nibo|pant|অর্ডার|কিনব|নিব|প্যান্ট)/i.test(
       conversationText
@@ -558,139 +476,19 @@ function buildSmartLocalFallback(
       .match(/(?:\+?88)?(01\d{9})/);
     const phone = phoneMatch ? phoneMatch[1] : null;
 
-    const nameMatch = conversationText.match(
-      /(?:name|nam|নাম)\s*[:\-]?\s*([a-zA-Z\u0980-\u09FF]+(?:\s+[a-zA-Z\u0980-\u09FF]+)?)/i
-    );
-    const extractedName = nameMatch ? nameMatch[1].trim() : null;
-
-    const zone = /outside|ঢাকার\s*বাইরে/i.test(conversationText)
-      ? 'outside'
-      : /dhaka|mirpur|uttara|dhanmondi|gulshan|banani|badda|mohammadpur|ঢাকা|মিরপুর/i.test(
-            conversationText
-          )
-        ? 'dhaka'
-        : null;
-
-    const hasAddressHint =
-      /address|thikana|road|house|block|mirpur|uttara|dhanmondi|gulshan|banani|badda|mohammadpur|ঢাকা|মিরপুর|রোড|হাউজ|ব্লক|ঠিকানা/i.test(
-        conversationText
-      );
-
     const sizeMatch = conversationText.match(
       /\b(XS|S|M|L|XL|XXL|28|30|32|34|36|38)\b/i
     );
     const size = sizeMatch ? sizeMatch[1].toUpperCase() : null;
 
-    const payMethod = /bkash|বিকাশ/i.test(conversationText)
-      ? 'bKash'
-      : /nagad|নগদ/i.test(conversationText)
-        ? 'Nagad'
-        : /cash|cod|ক্যাশ|delevey|delivery|ডেলিভারি/i.test(conversationText)
-          ? 'Cash on Delivery (COD)'
-          : null;
-
-    const matchedPants = productsList.filter((p) =>
-      /pant|trouser|jogger|chino|denim|প্যান্ট|ট্রাউজার/i.test(
-        `${p.nameBn || ''} ${p.name || ''} ${p.category || ''}`
-      )
-    );
-    const listToShow = (
-      matchedPants.length > 0 ? matchedPants : productsList
-    ).slice(0, 4);
-    const sampleText = listToShow
-      .map((p) => `${p.nameBn || p.name || 'Item'} — ৳${p.price ?? 'N/A'}`)
-      .join(', ');
-
-    const missing: string[] = [];
-    if (!extractedName) {
-      missing.push(lang === 'bn' ? 'আপনার নাম' : 'your name');
-    }
-    if (!phone) {
-      missing.push(
-        lang === 'bn' ? '১১ ডিজিটের মোবাইল নম্বর' : '11-digit phone number'
-      );
-    }
-    if (!hasAddressHint && !zone) {
-      missing.push(
-        lang === 'bn'
-          ? 'বিস্তারিত ঠিকানা ও ডেলিভারি জোন (ঢাকার ভেতরে/বাইরে)'
-          : 'delivery address and zone (Dhaka or outside)'
-      );
-    }
-    if (!size) {
-      missing.push(
-        lang === 'bn' ? 'সাইজ (যেমন M, L, XL বা 32)' : 'size (e.g. M, L, XL)'
-      );
-    }
-    if (!payMethod) {
-      missing.push(
-        lang === 'bn'
-          ? 'পেমেন্ট মাধ্যম (COD, bKash বা Nagad)'
-          : 'payment method (COD, bKash, or Nagad)'
-      );
-    }
-
-    const collectedSummary: string[] = [];
-    if (sampleText) {
-      collectedSummary.push(
-        lang === 'bn' ? `পণ্য: ${sampleText}` : `Items: ${sampleText}`
-      );
-    }
-    if (extractedName) {
-      collectedSummary.push(
-        lang === 'bn' ? `নাম: ${extractedName}` : `Name: ${extractedName}`
-      );
-    }
-    if (phone) {
-      collectedSummary.push(
-        lang === 'bn' ? `ফোন: ${phone}` : `Phone: ${phone}`
-      );
-    }
-    if (hasAddressHint || zone) {
-      collectedSummary.push(
-        lang === 'bn'
-          ? `ঠিকানা/জোন: ${latestUserMessage}`
-          : `Address/Zone: ${latestUserMessage}`
-      );
-    }
-    if (size) {
-      collectedSummary.push(
-        lang === 'bn' ? `সাইজ: ${size}` : `Size: ${size}`
-      );
-    }
-    if (payMethod) {
-      collectedSummary.push(
-        lang === 'bn' ? `পেমেন্ট: ${payMethod}` : `Payment: ${payMethod}`
-      );
-    }
-
-    if (missing.length === 0) {
-      const deliveryCharge =
-        zone === 'outside' ? meta.outsideFee : meta.dhakaFee;
-      return lang === 'bn'
-        ? `আপনার অর্ডারের প্রাথমিক তথ্যগুলো পেয়েছি (${collectedSummary.join(' | ')})। আনুমানিক ডেলিভারি চার্জ ৳${deliveryCharge}। চূড়ান্ত কনফার্মেশনের জন্য "Confirm" লিখুন অথবা যেকোনো সহায়তায় WhatsApp করুন: ${meta.phone}।`
-        : `Got your order details (${collectedSummary.join(' | ')}). Estimated delivery fee is ৳${deliveryCharge}. Reply "Confirm" to proceed or WhatsApp ${meta.phone}.`;
-    }
-
-    return lang === 'bn'
-      ? `অবশ্যই, আপনার অর্ডারটি নিতে সাহায্য করছি।${collectedSummary.length ? ` এখন পর্যন্ত পাওয়া তথ্য: ${collectedSummary.join(' | ')}।` : ''} অর্ডার সম্পন্ন করতে অনুগ্রহ করে ${missing.join(', ')} লিখে জানান।`
-      : `Happy to help with your order.${collectedSummary.length ? ` Noted so far: ${collectedSummary.join(' | ')}.` : ''} Please share ${missing.join(', ')} to proceed.`;
-  }
-
-  if (
-    /(product|item|collection|price|dam|koto|taka|shirt|panjabi|hoodie|jacket|প্রোডাক্ট|কালেকশন|দাম|কত|পোশাক)/i.test(
-      lower
-    ) &&
-    productsList.length > 0
-  ) {
-    const sample = productsList
-      .slice(0, 5)
+    const sampleText = productsList
+      .slice(0, 3)
       .map((p) => `${p.nameBn || p.name || 'Item'} — ৳${p.price ?? 'N/A'}`)
       .join(', ');
 
     return lang === 'bn'
-      ? `আমাদের জনপ্রিয় কিছু পণ্যের মধ্যে রয়েছে: ${sample}। অর্ডার করতে চাইলে পছন্দের পণ্য, সাইজ, আপনার নাম, মোবাইল নম্বর ও ঠিকানা লিখে জানান।`
-      : `Some of our featured items include: ${sample}. Share the item, size, your name, phone, and address to place an order.`;
+      ? `অবশ্যই, আপনার অর্ডারটি নিতে সাহায্য করছি।${sampleText ? ` জনপ্রিয় পণ্য: ${sampleText}।` : ''}${size ? ` সাইজ: ${size}।` : ''}${phone ? ` ফোন: ${phone}।` : ''} অর্ডার সম্পন্ন করতে অনুগ্রহ করে আপনার নাম, ১১ ডিজিটের মোবাইল নম্বর, ঠিকানা ও পেমেন্ট মাধ্যম (COD/bKash/Nagad) লিখে জানান।`
+      : `Happy to help with your order.${sampleText ? ` Popular items: ${sampleText}.` : ''} Please share your name, 11-digit phone number, delivery address, size, and payment method (COD, bKash, or Nagad) to proceed.`;
   }
 
   return lang === 'bn'
@@ -803,6 +601,56 @@ async function executeAiOrderIfPresent(rawReply: string): Promise<{
   }
 }
 
+async function callOllamaChain(messages: ChatMessage[]): Promise<AiResult> {
+  const baseUrl = (process.env.OLLAMA_BASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+  if (!baseUrl) {
+    return { reply: null, error: 'Ollama URL not configured' };
+  }
+
+  const model = (process.env.OLLAMA_MODEL || 'qwen2.5:3b').trim();
+
+  try {
+    const response = await fetch(`${baseUrl}/v1/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true',
+      },
+      signal: AbortSignal.timeout(12_000),
+      body: JSON.stringify({
+        model,
+        messages,
+        max_tokens: 450,
+        temperature: 0.4,
+        stream: false,
+      }),
+    });
+
+    if (!response.ok) {
+      return { reply: null, error: `Ollama status ${response.status}` };
+    }
+
+    const data = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string | null } }>;
+    };
+    const content = data.choices?.[0]?.message?.content;
+
+    if (typeof content === 'string' && content.trim()) {
+      return {
+        reply: sanitizeReply(content),
+        model: `${model} (private-ollama)`,
+        source: 'ollama',
+      };
+    }
+  } catch {
+    // পিসি অফ থাকলে বা টানেল বন্ধ থাকলে পরের ফলব্যাকে যাবে
+  }
+
+  return { reply: null, error: 'Ollama offline' };
+}
+
 async function callGroqChain(messages: ChatMessage[]): Promise<AiResult> {
   const apiKeys = getRotatedGroqKeys();
   if (!apiKeys.length) {
@@ -840,12 +688,6 @@ async function callGroqChain(messages: ChatMessage[]): Promise<AiResult> {
 
           if (response.status === 401 || response.status === 403) {
             break;
-          }
-          if (response.status === 404 || response.status === 400) {
-            continue;
-          }
-          if (response.status === 429) {
-            continue;
           }
           continue;
         }
@@ -1064,6 +906,7 @@ export async function POST(req: Request) {
       await getLiveStoreContext();
     const latestUserMessage = messages[messages.length - 1].content;
 
+    // ১. ইনস্ট্যান্ট অটো রিপ্লাই (০ টোকেন)
     const instantReply = tryInstantAutoReply(
       latestUserMessage,
       messages.slice(0, -1),
@@ -1076,6 +919,44 @@ export async function POST(req: Request) {
       });
     }
 
+    // ২. প্রি-ট্রেইন্ড প্রশ্ন-উত্তর (০ টোকেন — বাংলা/বাংলিশে বাংলা, ইংরেজিতে ইংরেজি)
+    const lastAssistantMsg =
+      [...messages.slice(0, -1)]
+        .reverse()
+        .find((m) => m.role === 'assistant')?.content || '';
+    const isOngoingOrderFlow =
+      /(অর্ডার|মোবাইল নম্বর|ঠিকানা|সাইজ|Confirm|কনফার্ম|TrxID|ডেলিভারি জোন)/i.test(
+        lastAssistantMsg
+      );
+
+    if (!isOngoingOrderFlow) {
+      const qaHit = matchPreTrainedQA(
+        latestUserMessage,
+        detectPromptLanguage(latestUserMessage),
+        {
+          brand: meta.brand,
+          phone: meta.phone,
+          email: meta.email,
+          address: meta.address,
+          dhakaFee: meta.dhakaFee,
+          outsideFee: meta.outsideFee,
+          freeAbove: meta.freeAbove,
+          exchangeDays: meta.exchangeDays,
+          openHour: meta.openHour,
+          closeHour: meta.closeHour,
+        }
+      );
+
+      if (qaHit) {
+        return NextResponse.json({
+          reply: qaHit.reply,
+          source: 'pretrained-qa',
+          matchedId: qaHit.matchedId,
+        });
+      }
+    }
+
+    // ৩. বাইরের প্রশ্ন হলে: পিসি অন থাকলে লোকাল Ollama (qwen2.5:3b), অফ থাকলে Groq -> Gemini -> OpenRouter
     const systemPrompt = createSystemPrompt(
       catalog,
       storeInfo,
@@ -1087,7 +968,10 @@ export async function POST(req: Request) {
       ...messages,
     ];
 
-    let aiOutcome = await callGroqChain(payloadMessages);
+    let aiOutcome = await callOllamaChain(payloadMessages);
+    if (!aiOutcome.reply) {
+      aiOutcome = await callGroqChain(payloadMessages);
+    }
     if (!aiOutcome.reply) {
       aiOutcome = await callGeminiChain(systemPrompt, messages);
     }

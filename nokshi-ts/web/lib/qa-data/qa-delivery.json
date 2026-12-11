@@ -1,0 +1,45 @@
+[
+  {
+    "id": "del-001",
+    "category": "delivery-fee",
+    "patterns": [
+      "ডেলিভারি চার্জ কত",
+      "ঢাকার ভেতরে ডেলিভারি চার্জ",
+      "ঢাকার বাইরে ডেলিভারি চার্জ",
+      "delivery charge koto",
+      "dhakar vitore delivery charge",
+      "dhakar baire delivery charge",
+      "shipping cost",
+      "delivery fee"
+    ],
+    "replyBn": "ঢাকার ভেতরে ডেলিভারি চার্জ ৳{{dhakaFee}} এবং ঢাকার বাইরে সারা দেশে ৳{{outsideFee}}। তবে ৳{{freeAbove}} বা তার বেশি অর্ডারে ডেলিভারি সম্পূর্ণ ফ্রি!",
+    "replyEn": "Delivery is ৳{{dhakaFee}} inside Dhaka and ৳{{outsideFee}} outside Dhaka nationwide. Orders of ৳{{freeAbove}} or above get free delivery!"
+  },
+  {
+    "id": "del-002",
+    "category": "delivery-time",
+    "patterns": [
+      "কত দিনে ডেলিভারি পাব",
+      "ডেলিভারি হতে কতদিন লাগে",
+      "koto dine delivery pabo",
+      "koto din lagbe",
+      "delivery time",
+      "how many days for delivery"
+    ],
+    "replyBn": "ঢাকার ভেতরে সাধারণত ১–২ কার্যদিবসের মধ্যে এবং ঢাকার বাইরে কুরিয়ারের মাধ্যমে ২–৪ কার্যদিবসের মধ্যে ডেলিভারি সম্পন্ন হয়।",
+    "replyEn": "Standard delivery takes 1–2 business days inside Dhaka and 2–4 business days outside Dhaka via courier."
+  },
+  {
+    "id": "del-003",
+    "category": "tracking",
+    "patterns": [
+      "অর্ডার ট্র্যাক করব কিভাবে",
+      "পার্সেল কোথায় আছে",
+      "order track kivabe korbo",
+      "track order",
+      "where is my order"
+    ],
+    "replyBn": "নিচের নেভিগেশন বারের \"Track\" ট্যাবে গিয়ে আপনার মোবাইল নম্বর এবং ৬ ডিজিটের অর্ডার নম্বরটি দিলে পার্সেলের লাইভ অবস্থা দেখতে পারবেন।",
+    "replyEn": "Open the \"Track\" tab in the bottom navigation bar and enter your mobile number along with your 6-digit Order ID to view live status."
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "gen-001",
+    "category": "exchange",
+    "patterns": [
+      "সাইজ না মিললে চেঞ্জ করা যাবে",
+      "এক্সচেঞ্জ পলিসি",
+      "রিটার্ন পলিসি",
+      "size change kora jabe",
+      "exchange policy",
+      "return policy"
+    ],
+    "replyBn": "পণ্য হাতে পাওয়ার {{exchangeDays}} দিনের মধ্যে ট্যাগ অক্ষত ও অব্যবহৃত অবস্থায় থাকলে সহজেই সাইজ বা প্রোডাক্ট এক্সচেঞ্জ করতে পারবেন।",
+    "replyEn": "You can easily exchange unused items with original tags intact within {{exchangeDays}} days of delivery."
+  },
+  {
+    "id": "gen-002",
+    "category": "contact",
+    "patterns": [
+      "শো-রুম কোথায়",
+      "অফিস ঠিকানা",
+      "হেল্পলাইন নম্বর",
+      "thikana kothay",
+      "showroom address",
+      "helpline number",
+      "contact info"
+    ],
+    "replyBn": "আমাদের ঠিকানা: {{address}}। যেকোনো সহায়তায় কল বা WhatsApp করুন: {{phone}} অথবা ইমেইল করুন {{email}} (সকাল {{openHour}}:০০ – রাত {{closeHour}}:০০)।",
+    "replyEn": "Our address is {{address}}. Call or WhatsApp {{phone}} or email {{email}} ({{openHour}}:00 – {{closeHour}}:00 Dhaka Time)."
+  }
+]

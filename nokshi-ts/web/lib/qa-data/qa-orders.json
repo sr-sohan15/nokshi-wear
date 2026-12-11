@@ -1,0 +1,91 @@
+[
+  {
+    "id": "ord-001",
+    "category": "order",
+    "patterns": [
+      "কিভাবে অর্ডার করব",
+      "অর্ডার করার নিয়ম",
+      "অর্ডার করতে চাই",
+      "kivabe order korbo",
+      "order korar niyom",
+      "ki kore kinbo",
+      "order korte chai",
+      "how to order",
+      "how can i place an order"
+    ],
+    "replyBn": "অর্ডার করা খুব সহজ! পছন্দের পণ্য, সাইজ (M, L, XL), পরিমাণ, আপনার নাম, ১১ ডিজিটের মোবাইল নম্বর, বিস্তারিত ঠিকানা এবং পেমেন্ট মাধ্যম (COD, bKash বা Nagad) লিখে জানান। সামারি দেখে \"Confirm\" লিখলেই অর্ডার সম্পন্ন হয়ে যাবে।",
+    "replyEn": "Ordering is simple! Share the item name, size (M, L, XL), quantity, your name, 11-digit mobile number, delivery address, and payment method (COD, bKash, or Nagad). Once you confirm the summary, your order will be placed."
+  },
+  {
+    "id": "ord-002",
+    "category": "payment",
+    "patterns": [
+      "ক্যাশ অন ডেলিভারি আছে",
+      "পণ্য হাতে পেয়ে টাকা দিতে পারব",
+      "cash on delivery ache",
+      "cod ache",
+      "hate peye taka dite parbo",
+      "is cash on delivery available",
+      "do you have cod"
+    ],
+    "replyBn": "জি, সারা বাংলাদেশে সম্পূর্ণ ক্যাশ অন ডেলিভারি (COD) সুবিধা রয়েছে। পণ্য হাতে পেয়ে ডেলিভারি ম্যানের কাছে টাকা পরিশোধ করতে পারবেন।",
+    "replyEn": "Yes, Cash on Delivery (COD) is available nationwide. You can pay the rider when you receive your parcel."
+  },
+  {
+    "id": "ord-003",
+    "category": "payment",
+    "patterns": [
+      "বিকাশ নগদ পেমেন্ট",
+      "অগ্রিম টাকা দিতে হয়",
+      "advance dite hoy",
+      "bkash nagad payment",
+      "payment method ki ki",
+      "how to pay",
+      "accepted payment methods"
+    ],
+    "replyBn": "আপনি ক্যাশ অন ডেলিভারি (COD), bKash অথবা Nagad-এর মাধ্যমে পেমেন্ট করতে পারবেন। কোনো বাধ্যতামূলক অগ্রিম পেমেন্ট ছাড়াই অর্ডার করা যায়।",
+    "replyEn": "You can pay via Cash on Delivery (COD), bKash, or Nagad. No mandatory advance payment is required to place an order."
+  },
+  {
+    "id": "ord-004",
+    "category": "order-cancel",
+    "patterns": [
+      "অর্ডার ক্যান্সেল করব কিভাবে",
+      "অর্ডার বাতিল করতে চাই",
+      "order cancel korbo kivabe",
+      "order batil korte chai",
+      "how to cancel order",
+      "cancel my order"
+    ],
+    "replyBn": "পার্সেল কুরিয়ারে হ্যান্ডওভার হওয়ার আগেই ক্যান্সেল করতে চাইলে দ্রুত আপনার অর্ডার নম্বর ও মোবাইল নম্বরসহ আমাদের হেল্পলাইনে ({{phone}}) কল বা WhatsApp করুন।",
+    "replyEn": "To cancel before courier dispatch, reach out immediately on our support phone or WhatsApp ({{phone}}) with your Order ID and mobile number."
+  },
+  {
+    "id": "ord-005",
+    "category": "coupon",
+    "patterns": [
+      "কুপন কোড আছে",
+      "ডিসকাউন্ট পাব কিভাবে",
+      "promo code ache",
+      "coupon code",
+      "discount code",
+      "any discount offer"
+    ],
+    "replyBn": "চেকআউট পেজে বা চ্যাটে অর্ডার করার সময় সক্রিয় কুপন কোড থাকলে তা প্রয়োগ করতে পারবেন। চলমান অফার জানতে আমাদের ওয়েবসাইটের হোমপেজ দেখুন।",
+    "replyEn": "You can apply any active promo code during checkout or when ordering via chat. Check our homepage banner for ongoing offers."
+  },
+  {
+    "id": "ord-006",
+    "category": "bulk-order",
+    "patterns": [
+      "পাইকারি নেওয়া যাবে",
+      "বেশি অর্ডার করলে ডিসকাউন্ট",
+      "wholesale nite chai",
+      "bulk order",
+      "corporate order",
+      "do you take bulk orders"
+    ],
+    "replyBn": "জি, কর্পোরেট, ইভেন্ট বা বাল্ক অর্ডারের জন্য বিশেষ ডিসকাউন্ট সুবিধা রয়েছে। বিস্তারিত জানতে সরাসরি কল বা WhatsApp করুন: {{phone}}।",
+    "replyEn": "Yes, we offer special pricing for bulk, corporate, or event orders. Call or WhatsApp us at {{phone}} for details."
+  }
+]

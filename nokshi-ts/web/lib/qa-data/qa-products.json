@@ -1,0 +1,31 @@
+[
+  {
+    "id": "prd-001",
+    "category": "sizing",
+    "patterns": [
+      "সাইজ গাইড",
+      "কোন সাইজ নিব",
+      "size guide",
+      "size chart",
+      "kon size nibo",
+      "how to choose size"
+    ],
+    "replyBn": "সাধারণত রেগুলার ফিট অনুযায়ী M, L, XL (এবং প্যান্টের ক্ষেত্রে ২৮–৩৬) সাইজ পাওয়া যায়। আপনার উচ্চতা, ওজন বা চেস্ট মাপ জানালে আমি সঠিক সাইজ সাজেস্ট করতে পারব।",
+    "replyEn": "Standard fits are available in M, L, XL (and waist sizes 28–36 where applicable). Share your height, weight, or chest measurement and I will recommend the best fit."
+  },
+  {
+    "id": "prd-002",
+    "category": "fabric",
+    "patterns": [
+      "কাপড় কেমন",
+      "ফেব্রিক কোয়ালিটি কেমন",
+      "রং উঠবে নাকি",
+      "kapor kemon",
+      "fabric quality",
+      "rong ki uthbe",
+      "is the fabric good"
+    ],
+    "replyBn": "আমরা আরামদায়ক ও টেকসই প্রিমিয়াম ফ্যাব্রিক ব্যবহার করি এবং ডিসপ্যাচের আগে প্রতিটি পণ্য কোয়ালিটি চেক করা হয়। সঠিক ওয়াশ কেয়ার মেনে চললে রঙ ও ফিট দীর্ঘদিন অটুট থাকে।",
+    "replyEn": "We use comfortable, durable fabrics and inspect every item before dispatch. Following basic wash care keeps the color and fit intact for a long time."
+  }
+]

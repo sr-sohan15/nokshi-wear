@@ -189,7 +189,7 @@ export function buildFounderContextBlock(
   const selectedFacts = finalTopics
     .map((topic) => `- ${lang === 'bn' ? topic.bn : topic.en}`)
     .join('\n');
-
+ 
   const responseLanguageInstruction =
     lang === 'bn'
       ? 'Reply strictly in polished, respectful Bangla script (বাংলা হরফে).'
