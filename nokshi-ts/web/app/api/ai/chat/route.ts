@@ -601,7 +601,11 @@ async function executeAiOrderIfPresent(rawReply: string): Promise<{
   }
 }
 
-async function callOllamaChain(messages: ChatMessage[]): Promise<AiResult> {
+async function callOllamaChain(
+  messages: ChatMessage[],
+  compactCatalog: string,
+  storeInfo: string
+): Promise<AiResult> {
   const baseUrl = (process.env.OLLAMA_BASE_URL || '')
     .trim()
     .replace(/\/+$/, '');
@@ -611,6 +615,19 @@ async function callOllamaChain(messages: ChatMessage[]): Promise<AiResult> {
 
   const model = (process.env.OLLAMA_MODEL || 'qwen2.5:3b').trim();
 
+  const compactSystemPrompt = [
+    'You are Nokshi AI, helpful fashion assistant of NOKSHI WEAR (Bangladesh).',
+    'Reply in natural Bangla script for Bangla/Banglish, or English for English.',
+    'Keep replies concise (2-3 short sentences) without markdown bold (**).',
+    `STORE:\n${storeInfo}`,
+    `PRODUCTS:\n${compactCatalog}`,
+  ].join('\n\n');
+
+  const compactMessages: ChatMessage[] = [
+    { role: 'system', content: compactSystemPrompt },
+    ...messages.filter((m) => m.role !== 'system').slice(-2),
+  ];
+
   try {
     const response = await fetch(`${baseUrl}/v1/chat/completions`, {
       method: 'POST',
@@ -618,11 +635,11 @@ async function callOllamaChain(messages: ChatMessage[]): Promise<AiResult> {
         'Content-Type': 'application/json',
         'ngrok-skip-browser-warning': 'true',
       },
-      signal: AbortSignal.timeout(12_000),
+      signal: AbortSignal.timeout(9_000),
       body: JSON.stringify({
         model,
-        messages,
-        max_tokens: 450,
+        messages: compactMessages,
+        max_tokens: 180,
         temperature: 0.4,
         stream: false,
       }),
@@ -645,7 +662,7 @@ async function callOllamaChain(messages: ChatMessage[]): Promise<AiResult> {
       };
     }
   } catch {
-    // পিসি অফ থাকলে বা টানেল বন্ধ থাকলে পরের ফলব্যাকে যাবে
+    // পিসি অফ থাকলে বা টানেল বন্ধ থাকলে বা টাইমআউট হলে পরের ফলব্যাকে যাবে
   }
 
   return { reply: null, error: 'Ollama offline' };
@@ -968,7 +985,16 @@ export async function POST(req: Request) {
       ...messages,
     ];
 
-    let aiOutcome = await callOllamaChain(payloadMessages);
+    const compactCatalog = productsList
+      .slice(0, 6)
+      .map((p) => `${p.nameBn || p.name || 'Item'}: ৳${p.price ?? 'N/A'}`)
+      .join(', ');
+
+    let aiOutcome = await callOllamaChain(
+      payloadMessages,
+      compactCatalog,
+      storeInfo
+    );
     if (!aiOutcome.reply) {
       aiOutcome = await callGroqChain(payloadMessages);
     }
